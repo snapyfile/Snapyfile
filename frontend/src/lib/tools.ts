@@ -12,7 +12,7 @@ export type ToolConfig = {
   actionLabel: string;
 };
 
-export const API_BASE = "https://snapyfilerender.onrender.com";
+export const API_BASE = "https://snapyfile-backend.onrender.com";
 
 export const TOOLS: ToolConfig[] = [
   {
