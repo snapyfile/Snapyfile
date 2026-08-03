@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import wordmark from "../assets/header-logo.webp.asset.json";
+import wordmark from "../assets/header-logo.webp";
 import { ALL_TOOLS, TOOL_CATEGORIES, isComingSoon } from "../lib/tools";
 import {
   DropdownMenu,
@@ -110,7 +110,7 @@ export function SiteHeader() {
           aria-label="SnapyFile home"
         >
           <img
-            src={wordmark.url}
+            src={wordmark}
             alt="SnapyFile"
             width={192}
             height={96}

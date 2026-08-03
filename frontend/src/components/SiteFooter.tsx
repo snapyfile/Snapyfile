@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import wordmark from "../assets/footer-logo.webp.asset.json";
+import wordmark from "../assets/footer-logo.webp";
 
 export function SiteFooter() {
   const linkClass = "font-label-sm text-label-sm text-navy/90 hover:text-coral transition-colors";
@@ -13,7 +13,7 @@ export function SiteFooter() {
           <div>
             <Link to="/" className="inline-flex items-center gap-2 mb-3">
               <img
-                src={wordmark.url}
+                src={wordmark}
                 alt="SnapyFile"
                 width={264}
                 height={132}
