@@ -1,0 +1,136 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useRouter,
+  HeadContent,
+  Scripts,
+} from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+
+import appCss from "../styles.css?url";
+import { reportLovableError } from "../lib/lovable-error-reporting";
+
+function NotFoundComponent() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-7xl font-bold text-primary">404</h1>
+        <h2 className="mt-4 text-headline-md text-on-surface">Page not found</h2>
+        <p className="mt-2 text-body-md text-on-surface-variant">
+          The page you're looking for doesn't exist or has been moved.
+        </p>
+        <div className="mt-6">
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-label-md font-bold text-on-primary transition-colors hover:opacity-90"
+          >
+            Go home
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  console.error(error);
+  const router = useRouter();
+  useEffect(() => {
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-headline-md text-on-surface">This page didn't load</h1>
+        <p className="mt-2 text-body-md text-on-surface-variant">
+          Something went wrong on our end. You can try refreshing or head back home.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-label-md font-bold text-on-primary transition-colors hover:opacity-90"
+          >
+            Try again
+          </button>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest px-6 py-3 text-label-md font-bold text-on-surface"
+          >
+            Go home
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "SnapyFile | Every file tool you need, in one place." },
+      {
+        name: "description",
+        content:
+          "Convert Word, PDF, and Excel files fast and free with SnapyFile. Simple, secure document conversion in your browser.",
+      },
+      { property: "og:title", content: "SnapyFile | Every file tool you need, in one place." },
+      {
+        property: "og:description",
+        content:
+          "Convert Word, PDF, and Excel files fast and free with SnapyFile.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,arrow_downward,arrow_forward,arrow_right,arrow_upward,article,auto_awesome,bolt,branding_watermark,build,call_merge,check_circle,close,cloud_done,co_present,code,compress,content_cut,crop,delete_sweep,description,document_scanner,download,draft,drag_indicator,edit_note,error,expand_more,file_copy,forum,grid_view,hd,history_toggle_off,image,lock,lock_open,mail,menu,photo_library,picture_as_pdf,pin,privacy_tip,qr_code_2,reorder,schedule,search,security,send,sentiment_very_satisfied,shield,slideshow,star,sync_alt,table_chart,translate,verified_user,visibility_off,workspace_premium&display=block",
+      },
+    ],
+  }),
+  shellComponent: RootShell,
+  component: RootComponent,
+  notFoundComponent: NotFoundComponent,
+  errorComponent: ErrorComponent,
+});
+
+function RootShell({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Outlet />
+    </QueryClientProvider>
+  );
+}

@@ -1,0 +1,22 @@
+# --- Backend (Python) ---
+backend/__pycache__/
+backend/**/__pycache__/
+*.pyc
+backend/.venv/
+backend/venv/
+backend/.env
+backend/*.log
+
+# --- Frontend (Node / Vite / Nitro) ---
+frontend/node_modules/
+frontend/.output/
+frontend/dist/
+frontend/.tanstack/
+frontend/.env
+frontend/.env.local
+frontend/*.log
+
+# --- General ---
+.DS_Store
+Thumbs.db
+*.tmp

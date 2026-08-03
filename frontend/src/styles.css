@@ -1,0 +1,195 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* SnapyFile — Professional PDF palette (new design) */
+  --color-navy: #0B1C30;
+  --color-coral: #B71422;
+  --color-coral-hover: #DB3237;
+  --color-coral-light: #FFDAD7;
+  --color-coral-footer: #E5EEFF;
+  --color-light-gray: #EFF4FF;
+  --color-cool-gray: #E4BEBA;
+  --color-slate-gray: #5B403E;
+
+  --color-primary: #B71422;
+  --color-primary-container: #DB3237;
+  --color-primary-fixed: #FFDAD7;
+  --color-primary-fixed-dim: #FFB3AE;
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-container: #FFFFFF;
+  --color-on-primary-fixed: #410004;
+  --color-on-primary-fixed-variant: #930014;
+  --color-inverse-primary: #FFB3AE;
+
+  --color-secondary: #5D5E61;
+  --color-secondary-container: #E2E2E5;
+  --color-secondary-fixed: #E2E2E5;
+  --color-secondary-fixed-dim: #C6C6C9;
+  --color-on-secondary: #FFFFFF;
+  --color-on-secondary-container: #636467;
+  --color-on-secondary-fixed: #1A1C1E;
+  --color-on-secondary-fixed-variant: #454749;
+
+  --color-tertiary: #655959;
+  --color-tertiary-container: #7E7272;
+  --color-tertiary-fixed: #EFDFDF;
+  --color-tertiary-fixed-dim: #D3C3C3;
+  --color-on-tertiary: #FFFFFF;
+  --color-on-tertiary-container: #FFFBFF;
+  --color-on-tertiary-fixed: #22191A;
+  --color-on-tertiary-fixed-variant: #4F4445;
+
+  --color-background: #F8F9FF;
+  --color-on-background: #0B1C30;
+  --color-surface: #F8F9FF;
+  --color-surface-bright: #F8F9FF;
+  --color-surface-dim: #CBDBF5;
+  --color-surface-variant: #D3E4FE;
+  --color-surface-tint: #BA1724;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #EFF4FF;
+  --color-surface-container: #E5EEFF;
+  --color-surface-container-high: #DCE9FF;
+  --color-surface-container-highest: #D3E4FE;
+  --color-on-surface: #0B1C30;
+  --color-on-surface-variant: #5B403E;
+  --color-inverse-surface: #213145;
+  --color-inverse-on-surface: #FFFFFF;
+
+  --color-error: #BA1A1A;
+  --color-error-container: #FFDAD6;
+  --color-on-error: #FFFFFF;
+  --color-on-error-container: #93000A;
+
+  --color-outline: #8F6F6D;
+  --color-outline-variant: #E4BEBA;
+
+  /* Spacing tokens (custom names carried over from source) */
+  --spacing-xs: 4px;
+  --spacing-sm: 12px;
+  --spacing-base: 8px;
+  --spacing-md: 24px;
+  --spacing-lg: 48px;
+  --spacing-xl: 80px;
+  --spacing-gutter: 24px;
+  --spacing-margin-mobile: 16px;
+  --spacing-margin-desktop: 40px;
+
+  /* Border radius */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  /* Font family */
+  --font-body-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display-lg-mobile: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label-sm: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Typography scale */
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--font-weight: 400;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--font-weight: 500;
+
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--letter-spacing: 0.05em;
+  --text-label-md--font-weight: 600;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 700;
+
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 56px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--letter-spacing: -0.01em;
+  --text-display-lg-mobile--font-weight: 700;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-outline-variant);
+  }
+
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+}
+
+@utility upload-dashed {
+  background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' stroke='%23B71422' stroke-width='2' stroke-dasharray='8%2c 8' stroke-linecap='square' rx='12' ry='12'/%3e%3c/svg%3e");
+}
+
+@utility shadow-soft {
+  box-shadow: 0 10px 40px -10px rgba(183, 20, 34, 0.06);
+}
+
+@utility bg-gradient-soft {
+  background: radial-gradient(circle at top right, rgba(255, 218, 215, 0.4) 0%, rgba(248, 249, 255, 1) 50%);
+}
+
+/* Trust-tag ticker */
+@keyframes snapy-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.snapy-marquee {
+  display: flex;
+  width: max-content;
+  animation: snapy-marquee 28s linear infinite;
+  will-change: transform;
+}
+
+.snapy-marquee-viewport:hover .snapy-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snapy-marquee { animation: none; }
+}
