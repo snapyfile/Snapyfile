@@ -9,50 +9,50 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SiteRouteImport } from './routes/_site'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SiteRouteImport } from './routes/_site'
 import { Route as SiteIndexRouteImport } from './routes/_site.index'
-import { Route as SiteAboutRouteImport } from './routes/_site.about'
-import { Route as SiteContactRouteImport } from './routes/_site.contact'
-import { Route as SitePrivacyPolicyRouteImport } from './routes/_site.privacy-policy'
 import { Route as SiteTermsAndConditionsRouteImport } from './routes/_site.terms-and-conditions'
-import { Route as SiteBlogIndexRouteImport } from './routes/_site.blog.index'
-import { Route as SiteBlogSlugRouteImport } from './routes/_site.blog.$slug'
+import { Route as SitePrivacyPolicyRouteImport } from './routes/_site.privacy-policy'
+import { Route as SiteContactRouteImport } from './routes/_site.contact'
+import { Route as SiteAboutRouteImport } from './routes/_site.about'
 import { Route as SiteToolsIndexRouteImport } from './routes/_site.tools.index'
-import { Route as SiteToolsSlugRouteImport } from './routes/_site.tools.$slug'
-import { Route as SiteToolsChatWithPdfRouteImport } from './routes/_site.tools.chat-with-pdf'
-import { Route as SiteToolsCompressImageRouteImport } from './routes/_site.tools.compress-image'
-import { Route as SiteToolsCompressPdfRouteImport } from './routes/_site.tools.compress-pdf'
-import { Route as SiteToolsCropPdfRouteImport } from './routes/_site.tools.crop-pdf'
-import { Route as SiteToolsExtractPagesRouteImport } from './routes/_site.tools.extract-pages'
-import { Route as SiteToolsHtmlToPdfRouteImport } from './routes/_site.tools.html-to-pdf'
-import { Route as SiteToolsImageToPdfRouteImport } from './routes/_site.tools.image-to-pdf'
-import { Route as SiteToolsMergePdfRouteImport } from './routes/_site.tools.merge-pdf'
-import { Route as SiteToolsOrganizePdfRouteImport } from './routes/_site.tools.organize-pdf'
-import { Route as SiteToolsPageNumbersRouteImport } from './routes/_site.tools.page-numbers'
-import { Route as SiteToolsPdfToImageRouteImport } from './routes/_site.tools.pdf-to-image'
-import { Route as SiteToolsPdfToMarkdownRouteImport } from './routes/_site.tools.pdf-to-markdown'
-import { Route as SiteToolsPdfToPptRouteImport } from './routes/_site.tools.pdf-to-ppt'
-import { Route as SiteToolsPptToPdfRouteImport } from './routes/_site.tools.ppt-to-pdf'
-import { Route as SiteToolsProtectPdfRouteImport } from './routes/_site.tools.protect-pdf'
-import { Route as SiteToolsQrCodeGeneratorRouteImport } from './routes/_site.tools.qr-code-generator'
-import { Route as SiteToolsRedactPdfRouteImport } from './routes/_site.tools.redact-pdf'
-import { Route as SiteToolsRemovePagesRouteImport } from './routes/_site.tools.remove-pages'
-import { Route as SiteToolsRepairPdfRouteImport } from './routes/_site.tools.repair-pdf'
-import { Route as SiteToolsScanPdfRouteImport } from './routes/_site.tools.scan-pdf'
-import { Route as SiteToolsSplitPdfRouteImport } from './routes/_site.tools.split-pdf'
-import { Route as SiteToolsTranslatePdfRouteImport } from './routes/_site.tools.translate-pdf'
-import { Route as SiteToolsUnlockPdfRouteImport } from './routes/_site.tools.unlock-pdf'
-import { Route as SiteToolsUpscaleImageRouteImport } from './routes/_site.tools.upscale-image'
+import { Route as SiteBlogIndexRouteImport } from './routes/_site.blog.index'
 import { Route as SiteToolsWatermarkPdfRouteImport } from './routes/_site.tools.watermark-pdf'
+import { Route as SiteToolsUpscaleImageRouteImport } from './routes/_site.tools.upscale-image'
+import { Route as SiteToolsUnlockPdfRouteImport } from './routes/_site.tools.unlock-pdf'
+import { Route as SiteToolsTranslatePdfRouteImport } from './routes/_site.tools.translate-pdf'
+import { Route as SiteToolsSplitPdfRouteImport } from './routes/_site.tools.split-pdf'
+import { Route as SiteToolsScanPdfRouteImport } from './routes/_site.tools.scan-pdf'
+import { Route as SiteToolsRepairPdfRouteImport } from './routes/_site.tools.repair-pdf'
+import { Route as SiteToolsRemovePagesRouteImport } from './routes/_site.tools.remove-pages'
+import { Route as SiteToolsRedactPdfRouteImport } from './routes/_site.tools.redact-pdf'
+import { Route as SiteToolsQrCodeGeneratorRouteImport } from './routes/_site.tools.qr-code-generator'
+import { Route as SiteToolsProtectPdfRouteImport } from './routes/_site.tools.protect-pdf'
+import { Route as SiteToolsPptToPdfRouteImport } from './routes/_site.tools.ppt-to-pdf'
+import { Route as SiteToolsPdfToPptRouteImport } from './routes/_site.tools.pdf-to-ppt'
+import { Route as SiteToolsPdfToMarkdownRouteImport } from './routes/_site.tools.pdf-to-markdown'
+import { Route as SiteToolsPdfToImageRouteImport } from './routes/_site.tools.pdf-to-image'
+import { Route as SiteToolsPageNumbersRouteImport } from './routes/_site.tools.page-numbers'
+import { Route as SiteToolsOrganizePdfRouteImport } from './routes/_site.tools.organize-pdf'
+import { Route as SiteToolsMergePdfRouteImport } from './routes/_site.tools.merge-pdf'
+import { Route as SiteToolsImageToPdfRouteImport } from './routes/_site.tools.image-to-pdf'
+import { Route as SiteToolsHtmlToPdfRouteImport } from './routes/_site.tools.html-to-pdf'
+import { Route as SiteToolsExtractPagesRouteImport } from './routes/_site.tools.extract-pages'
+import { Route as SiteToolsCropPdfRouteImport } from './routes/_site.tools.crop-pdf'
+import { Route as SiteToolsCompressPdfRouteImport } from './routes/_site.tools.compress-pdf'
+import { Route as SiteToolsCompressImageRouteImport } from './routes/_site.tools.compress-image'
+import { Route as SiteToolsChatWithPdfRouteImport } from './routes/_site.tools.chat-with-pdf'
+import { Route as SiteToolsSlugRouteImport } from './routes/_site.tools.$slug'
+import { Route as SiteBlogSlugRouteImport } from './routes/_site.blog.$slug'
 
-const SiteRoute = SiteRouteImport.update({
-  id: '/_site',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SiteIndexRoute = SiteIndexRouteImport.update({
@@ -60,14 +60,9 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteAboutRoute = SiteAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteContactRoute = SiteContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
+const SiteTermsAndConditionsRoute = SiteTermsAndConditionsRouteImport.update({
+  id: '/terms-and-conditions',
+  path: '/terms-and-conditions',
   getParentRoute: () => SiteRoute,
 } as any)
 const SitePrivacyPolicyRoute = SitePrivacyPolicyRouteImport.update({
@@ -75,19 +70,14 @@ const SitePrivacyPolicyRoute = SitePrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteTermsAndConditionsRoute = SiteTermsAndConditionsRouteImport.update({
-  id: '/terms-and-conditions',
-  path: '/terms-and-conditions',
+const SiteContactRoute = SiteContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteBlogIndexRoute = SiteBlogIndexRouteImport.update({
-  id: '/blog/',
-  path: '/blog/',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteBlogSlugRoute = SiteBlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
+const SiteAboutRoute = SiteAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => SiteRoute,
 } as any)
 const SiteToolsIndexRoute = SiteToolsIndexRouteImport.update({
@@ -95,84 +85,54 @@ const SiteToolsIndexRoute = SiteToolsIndexRouteImport.update({
   path: '/tools/',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsSlugRoute = SiteToolsSlugRouteImport.update({
-  id: '/tools/$slug',
-  path: '/tools/$slug',
+const SiteBlogIndexRoute = SiteBlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsChatWithPdfRoute = SiteToolsChatWithPdfRouteImport.update({
-  id: '/tools/chat-with-pdf',
-  path: '/tools/chat-with-pdf',
+const SiteToolsWatermarkPdfRoute = SiteToolsWatermarkPdfRouteImport.update({
+  id: '/tools/watermark-pdf',
+  path: '/tools/watermark-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsCompressImageRoute = SiteToolsCompressImageRouteImport.update({
-  id: '/tools/compress-image',
-  path: '/tools/compress-image',
+const SiteToolsUpscaleImageRoute = SiteToolsUpscaleImageRouteImport.update({
+  id: '/tools/upscale-image',
+  path: '/tools/upscale-image',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsCompressPdfRoute = SiteToolsCompressPdfRouteImport.update({
-  id: '/tools/compress-pdf',
-  path: '/tools/compress-pdf',
+const SiteToolsUnlockPdfRoute = SiteToolsUnlockPdfRouteImport.update({
+  id: '/tools/unlock-pdf',
+  path: '/tools/unlock-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsCropPdfRoute = SiteToolsCropPdfRouteImport.update({
-  id: '/tools/crop-pdf',
-  path: '/tools/crop-pdf',
+const SiteToolsTranslatePdfRoute = SiteToolsTranslatePdfRouteImport.update({
+  id: '/tools/translate-pdf',
+  path: '/tools/translate-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsExtractPagesRoute = SiteToolsExtractPagesRouteImport.update({
-  id: '/tools/extract-pages',
-  path: '/tools/extract-pages',
+const SiteToolsSplitPdfRoute = SiteToolsSplitPdfRouteImport.update({
+  id: '/tools/split-pdf',
+  path: '/tools/split-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsHtmlToPdfRoute = SiteToolsHtmlToPdfRouteImport.update({
-  id: '/tools/html-to-pdf',
-  path: '/tools/html-to-pdf',
+const SiteToolsScanPdfRoute = SiteToolsScanPdfRouteImport.update({
+  id: '/tools/scan-pdf',
+  path: '/tools/scan-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsImageToPdfRoute = SiteToolsImageToPdfRouteImport.update({
-  id: '/tools/image-to-pdf',
-  path: '/tools/image-to-pdf',
+const SiteToolsRepairPdfRoute = SiteToolsRepairPdfRouteImport.update({
+  id: '/tools/repair-pdf',
+  path: '/tools/repair-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsMergePdfRoute = SiteToolsMergePdfRouteImport.update({
-  id: '/tools/merge-pdf',
-  path: '/tools/merge-pdf',
+const SiteToolsRemovePagesRoute = SiteToolsRemovePagesRouteImport.update({
+  id: '/tools/remove-pages',
+  path: '/tools/remove-pages',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsOrganizePdfRoute = SiteToolsOrganizePdfRouteImport.update({
-  id: '/tools/organize-pdf',
-  path: '/tools/organize-pdf',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteToolsPageNumbersRoute = SiteToolsPageNumbersRouteImport.update({
-  id: '/tools/page-numbers',
-  path: '/tools/page-numbers',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteToolsPdfToImageRoute = SiteToolsPdfToImageRouteImport.update({
-  id: '/tools/pdf-to-image',
-  path: '/tools/pdf-to-image',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteToolsPdfToMarkdownRoute = SiteToolsPdfToMarkdownRouteImport.update({
-  id: '/tools/pdf-to-markdown',
-  path: '/tools/pdf-to-markdown',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteToolsPdfToPptRoute = SiteToolsPdfToPptRouteImport.update({
-  id: '/tools/pdf-to-ppt',
-  path: '/tools/pdf-to-ppt',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteToolsPptToPdfRoute = SiteToolsPptToPdfRouteImport.update({
-  id: '/tools/ppt-to-pdf',
-  path: '/tools/ppt-to-pdf',
-  getParentRoute: () => SiteRoute,
-} as any)
-const SiteToolsProtectPdfRoute = SiteToolsProtectPdfRouteImport.update({
-  id: '/tools/protect-pdf',
-  path: '/tools/protect-pdf',
+const SiteToolsRedactPdfRoute = SiteToolsRedactPdfRouteImport.update({
+  id: '/tools/redact-pdf',
+  path: '/tools/redact-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
 const SiteToolsQrCodeGeneratorRoute =
@@ -181,49 +141,89 @@ const SiteToolsQrCodeGeneratorRoute =
     path: '/tools/qr-code-generator',
     getParentRoute: () => SiteRoute,
   } as any)
-const SiteToolsRedactPdfRoute = SiteToolsRedactPdfRouteImport.update({
-  id: '/tools/redact-pdf',
-  path: '/tools/redact-pdf',
+const SiteToolsProtectPdfRoute = SiteToolsProtectPdfRouteImport.update({
+  id: '/tools/protect-pdf',
+  path: '/tools/protect-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsRemovePagesRoute = SiteToolsRemovePagesRouteImport.update({
-  id: '/tools/remove-pages',
-  path: '/tools/remove-pages',
+const SiteToolsPptToPdfRoute = SiteToolsPptToPdfRouteImport.update({
+  id: '/tools/ppt-to-pdf',
+  path: '/tools/ppt-to-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsRepairPdfRoute = SiteToolsRepairPdfRouteImport.update({
-  id: '/tools/repair-pdf',
-  path: '/tools/repair-pdf',
+const SiteToolsPdfToPptRoute = SiteToolsPdfToPptRouteImport.update({
+  id: '/tools/pdf-to-ppt',
+  path: '/tools/pdf-to-ppt',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsScanPdfRoute = SiteToolsScanPdfRouteImport.update({
-  id: '/tools/scan-pdf',
-  path: '/tools/scan-pdf',
+const SiteToolsPdfToMarkdownRoute = SiteToolsPdfToMarkdownRouteImport.update({
+  id: '/tools/pdf-to-markdown',
+  path: '/tools/pdf-to-markdown',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsSplitPdfRoute = SiteToolsSplitPdfRouteImport.update({
-  id: '/tools/split-pdf',
-  path: '/tools/split-pdf',
+const SiteToolsPdfToImageRoute = SiteToolsPdfToImageRouteImport.update({
+  id: '/tools/pdf-to-image',
+  path: '/tools/pdf-to-image',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsTranslatePdfRoute = SiteToolsTranslatePdfRouteImport.update({
-  id: '/tools/translate-pdf',
-  path: '/tools/translate-pdf',
+const SiteToolsPageNumbersRoute = SiteToolsPageNumbersRouteImport.update({
+  id: '/tools/page-numbers',
+  path: '/tools/page-numbers',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsUnlockPdfRoute = SiteToolsUnlockPdfRouteImport.update({
-  id: '/tools/unlock-pdf',
-  path: '/tools/unlock-pdf',
+const SiteToolsOrganizePdfRoute = SiteToolsOrganizePdfRouteImport.update({
+  id: '/tools/organize-pdf',
+  path: '/tools/organize-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsUpscaleImageRoute = SiteToolsUpscaleImageRouteImport.update({
-  id: '/tools/upscale-image',
-  path: '/tools/upscale-image',
+const SiteToolsMergePdfRoute = SiteToolsMergePdfRouteImport.update({
+  id: '/tools/merge-pdf',
+  path: '/tools/merge-pdf',
   getParentRoute: () => SiteRoute,
 } as any)
-const SiteToolsWatermarkPdfRoute = SiteToolsWatermarkPdfRouteImport.update({
-  id: '/tools/watermark-pdf',
-  path: '/tools/watermark-pdf',
+const SiteToolsImageToPdfRoute = SiteToolsImageToPdfRouteImport.update({
+  id: '/tools/image-to-pdf',
+  path: '/tools/image-to-pdf',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteToolsHtmlToPdfRoute = SiteToolsHtmlToPdfRouteImport.update({
+  id: '/tools/html-to-pdf',
+  path: '/tools/html-to-pdf',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteToolsExtractPagesRoute = SiteToolsExtractPagesRouteImport.update({
+  id: '/tools/extract-pages',
+  path: '/tools/extract-pages',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteToolsCropPdfRoute = SiteToolsCropPdfRouteImport.update({
+  id: '/tools/crop-pdf',
+  path: '/tools/crop-pdf',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteToolsCompressPdfRoute = SiteToolsCompressPdfRouteImport.update({
+  id: '/tools/compress-pdf',
+  path: '/tools/compress-pdf',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteToolsCompressImageRoute = SiteToolsCompressImageRouteImport.update({
+  id: '/tools/compress-image',
+  path: '/tools/compress-image',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteToolsChatWithPdfRoute = SiteToolsChatWithPdfRouteImport.update({
+  id: '/tools/chat-with-pdf',
+  path: '/tools/chat-with-pdf',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteToolsSlugRoute = SiteToolsSlugRouteImport.update({
+  id: '/tools/$slug',
+  path: '/tools/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteBlogSlugRoute = SiteBlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => SiteRoute,
 } as any)
 
@@ -462,18 +462,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_site': {
-      id: '/_site'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof SiteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site': {
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_site/': {
@@ -483,18 +483,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteIndexRouteImport
       parentRoute: typeof SiteRoute
     }
-    '/_site/about': {
-      id: '/_site/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof SiteAboutRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/contact': {
-      id: '/_site/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof SiteContactRouteImport
+    '/_site/terms-and-conditions': {
+      id: '/_site/terms-and-conditions'
+      path: '/terms-and-conditions'
+      fullPath: '/terms-and-conditions'
+      preLoaderRoute: typeof SiteTermsAndConditionsRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/privacy-policy': {
@@ -504,25 +497,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitePrivacyPolicyRouteImport
       parentRoute: typeof SiteRoute
     }
-    '/_site/terms-and-conditions': {
-      id: '/_site/terms-and-conditions'
-      path: '/terms-and-conditions'
-      fullPath: '/terms-and-conditions'
-      preLoaderRoute: typeof SiteTermsAndConditionsRouteImport
+    '/_site/contact': {
+      id: '/_site/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof SiteContactRouteImport
       parentRoute: typeof SiteRoute
     }
-    '/_site/blog/': {
-      id: '/_site/blog/'
-      path: '/blog'
-      fullPath: '/blog/'
-      preLoaderRoute: typeof SiteBlogIndexRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/blog/$slug': {
-      id: '/_site/blog/$slug'
-      path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof SiteBlogSlugRouteImport
+    '/_site/about': {
+      id: '/_site/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof SiteAboutRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/tools/': {
@@ -532,172 +518,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteToolsIndexRouteImport
       parentRoute: typeof SiteRoute
     }
-    '/_site/tools/$slug': {
-      id: '/_site/tools/$slug'
-      path: '/tools/$slug'
-      fullPath: '/tools/$slug'
-      preLoaderRoute: typeof SiteToolsSlugRouteImport
+    '/_site/blog/': {
+      id: '/_site/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof SiteBlogIndexRouteImport
       parentRoute: typeof SiteRoute
     }
-    '/_site/tools/chat-with-pdf': {
-      id: '/_site/tools/chat-with-pdf'
-      path: '/tools/chat-with-pdf'
-      fullPath: '/tools/chat-with-pdf'
-      preLoaderRoute: typeof SiteToolsChatWithPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/compress-image': {
-      id: '/_site/tools/compress-image'
-      path: '/tools/compress-image'
-      fullPath: '/tools/compress-image'
-      preLoaderRoute: typeof SiteToolsCompressImageRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/compress-pdf': {
-      id: '/_site/tools/compress-pdf'
-      path: '/tools/compress-pdf'
-      fullPath: '/tools/compress-pdf'
-      preLoaderRoute: typeof SiteToolsCompressPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/crop-pdf': {
-      id: '/_site/tools/crop-pdf'
-      path: '/tools/crop-pdf'
-      fullPath: '/tools/crop-pdf'
-      preLoaderRoute: typeof SiteToolsCropPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/extract-pages': {
-      id: '/_site/tools/extract-pages'
-      path: '/tools/extract-pages'
-      fullPath: '/tools/extract-pages'
-      preLoaderRoute: typeof SiteToolsExtractPagesRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/html-to-pdf': {
-      id: '/_site/tools/html-to-pdf'
-      path: '/tools/html-to-pdf'
-      fullPath: '/tools/html-to-pdf'
-      preLoaderRoute: typeof SiteToolsHtmlToPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/image-to-pdf': {
-      id: '/_site/tools/image-to-pdf'
-      path: '/tools/image-to-pdf'
-      fullPath: '/tools/image-to-pdf'
-      preLoaderRoute: typeof SiteToolsImageToPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/merge-pdf': {
-      id: '/_site/tools/merge-pdf'
-      path: '/tools/merge-pdf'
-      fullPath: '/tools/merge-pdf'
-      preLoaderRoute: typeof SiteToolsMergePdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/organize-pdf': {
-      id: '/_site/tools/organize-pdf'
-      path: '/tools/organize-pdf'
-      fullPath: '/tools/organize-pdf'
-      preLoaderRoute: typeof SiteToolsOrganizePdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/page-numbers': {
-      id: '/_site/tools/page-numbers'
-      path: '/tools/page-numbers'
-      fullPath: '/tools/page-numbers'
-      preLoaderRoute: typeof SiteToolsPageNumbersRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/pdf-to-image': {
-      id: '/_site/tools/pdf-to-image'
-      path: '/tools/pdf-to-image'
-      fullPath: '/tools/pdf-to-image'
-      preLoaderRoute: typeof SiteToolsPdfToImageRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/pdf-to-markdown': {
-      id: '/_site/tools/pdf-to-markdown'
-      path: '/tools/pdf-to-markdown'
-      fullPath: '/tools/pdf-to-markdown'
-      preLoaderRoute: typeof SiteToolsPdfToMarkdownRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/pdf-to-ppt': {
-      id: '/_site/tools/pdf-to-ppt'
-      path: '/tools/pdf-to-ppt'
-      fullPath: '/tools/pdf-to-ppt'
-      preLoaderRoute: typeof SiteToolsPdfToPptRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/ppt-to-pdf': {
-      id: '/_site/tools/ppt-to-pdf'
-      path: '/tools/ppt-to-pdf'
-      fullPath: '/tools/ppt-to-pdf'
-      preLoaderRoute: typeof SiteToolsPptToPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/protect-pdf': {
-      id: '/_site/tools/protect-pdf'
-      path: '/tools/protect-pdf'
-      fullPath: '/tools/protect-pdf'
-      preLoaderRoute: typeof SiteToolsProtectPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/qr-code-generator': {
-      id: '/_site/tools/qr-code-generator'
-      path: '/tools/qr-code-generator'
-      fullPath: '/tools/qr-code-generator'
-      preLoaderRoute: typeof SiteToolsQrCodeGeneratorRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/redact-pdf': {
-      id: '/_site/tools/redact-pdf'
-      path: '/tools/redact-pdf'
-      fullPath: '/tools/redact-pdf'
-      preLoaderRoute: typeof SiteToolsRedactPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/remove-pages': {
-      id: '/_site/tools/remove-pages'
-      path: '/tools/remove-pages'
-      fullPath: '/tools/remove-pages'
-      preLoaderRoute: typeof SiteToolsRemovePagesRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/repair-pdf': {
-      id: '/_site/tools/repair-pdf'
-      path: '/tools/repair-pdf'
-      fullPath: '/tools/repair-pdf'
-      preLoaderRoute: typeof SiteToolsRepairPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/scan-pdf': {
-      id: '/_site/tools/scan-pdf'
-      path: '/tools/scan-pdf'
-      fullPath: '/tools/scan-pdf'
-      preLoaderRoute: typeof SiteToolsScanPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/split-pdf': {
-      id: '/_site/tools/split-pdf'
-      path: '/tools/split-pdf'
-      fullPath: '/tools/split-pdf'
-      preLoaderRoute: typeof SiteToolsSplitPdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/translate-pdf': {
-      id: '/_site/tools/translate-pdf'
-      path: '/tools/translate-pdf'
-      fullPath: '/tools/translate-pdf'
-      preLoaderRoute: typeof SiteToolsTranslatePdfRouteImport
-      parentRoute: typeof SiteRoute
-    }
-    '/_site/tools/unlock-pdf': {
-      id: '/_site/tools/unlock-pdf'
-      path: '/tools/unlock-pdf'
-      fullPath: '/tools/unlock-pdf'
-      preLoaderRoute: typeof SiteToolsUnlockPdfRouteImport
+    '/_site/tools/watermark-pdf': {
+      id: '/_site/tools/watermark-pdf'
+      path: '/tools/watermark-pdf'
+      fullPath: '/tools/watermark-pdf'
+      preLoaderRoute: typeof SiteToolsWatermarkPdfRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/tools/upscale-image': {
@@ -707,11 +539,179 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteToolsUpscaleImageRouteImport
       parentRoute: typeof SiteRoute
     }
-    '/_site/tools/watermark-pdf': {
-      id: '/_site/tools/watermark-pdf'
-      path: '/tools/watermark-pdf'
-      fullPath: '/tools/watermark-pdf'
-      preLoaderRoute: typeof SiteToolsWatermarkPdfRouteImport
+    '/_site/tools/unlock-pdf': {
+      id: '/_site/tools/unlock-pdf'
+      path: '/tools/unlock-pdf'
+      fullPath: '/tools/unlock-pdf'
+      preLoaderRoute: typeof SiteToolsUnlockPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/translate-pdf': {
+      id: '/_site/tools/translate-pdf'
+      path: '/tools/translate-pdf'
+      fullPath: '/tools/translate-pdf'
+      preLoaderRoute: typeof SiteToolsTranslatePdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/split-pdf': {
+      id: '/_site/tools/split-pdf'
+      path: '/tools/split-pdf'
+      fullPath: '/tools/split-pdf'
+      preLoaderRoute: typeof SiteToolsSplitPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/scan-pdf': {
+      id: '/_site/tools/scan-pdf'
+      path: '/tools/scan-pdf'
+      fullPath: '/tools/scan-pdf'
+      preLoaderRoute: typeof SiteToolsScanPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/repair-pdf': {
+      id: '/_site/tools/repair-pdf'
+      path: '/tools/repair-pdf'
+      fullPath: '/tools/repair-pdf'
+      preLoaderRoute: typeof SiteToolsRepairPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/remove-pages': {
+      id: '/_site/tools/remove-pages'
+      path: '/tools/remove-pages'
+      fullPath: '/tools/remove-pages'
+      preLoaderRoute: typeof SiteToolsRemovePagesRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/redact-pdf': {
+      id: '/_site/tools/redact-pdf'
+      path: '/tools/redact-pdf'
+      fullPath: '/tools/redact-pdf'
+      preLoaderRoute: typeof SiteToolsRedactPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/qr-code-generator': {
+      id: '/_site/tools/qr-code-generator'
+      path: '/tools/qr-code-generator'
+      fullPath: '/tools/qr-code-generator'
+      preLoaderRoute: typeof SiteToolsQrCodeGeneratorRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/protect-pdf': {
+      id: '/_site/tools/protect-pdf'
+      path: '/tools/protect-pdf'
+      fullPath: '/tools/protect-pdf'
+      preLoaderRoute: typeof SiteToolsProtectPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/ppt-to-pdf': {
+      id: '/_site/tools/ppt-to-pdf'
+      path: '/tools/ppt-to-pdf'
+      fullPath: '/tools/ppt-to-pdf'
+      preLoaderRoute: typeof SiteToolsPptToPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/pdf-to-ppt': {
+      id: '/_site/tools/pdf-to-ppt'
+      path: '/tools/pdf-to-ppt'
+      fullPath: '/tools/pdf-to-ppt'
+      preLoaderRoute: typeof SiteToolsPdfToPptRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/pdf-to-markdown': {
+      id: '/_site/tools/pdf-to-markdown'
+      path: '/tools/pdf-to-markdown'
+      fullPath: '/tools/pdf-to-markdown'
+      preLoaderRoute: typeof SiteToolsPdfToMarkdownRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/pdf-to-image': {
+      id: '/_site/tools/pdf-to-image'
+      path: '/tools/pdf-to-image'
+      fullPath: '/tools/pdf-to-image'
+      preLoaderRoute: typeof SiteToolsPdfToImageRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/page-numbers': {
+      id: '/_site/tools/page-numbers'
+      path: '/tools/page-numbers'
+      fullPath: '/tools/page-numbers'
+      preLoaderRoute: typeof SiteToolsPageNumbersRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/organize-pdf': {
+      id: '/_site/tools/organize-pdf'
+      path: '/tools/organize-pdf'
+      fullPath: '/tools/organize-pdf'
+      preLoaderRoute: typeof SiteToolsOrganizePdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/merge-pdf': {
+      id: '/_site/tools/merge-pdf'
+      path: '/tools/merge-pdf'
+      fullPath: '/tools/merge-pdf'
+      preLoaderRoute: typeof SiteToolsMergePdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/image-to-pdf': {
+      id: '/_site/tools/image-to-pdf'
+      path: '/tools/image-to-pdf'
+      fullPath: '/tools/image-to-pdf'
+      preLoaderRoute: typeof SiteToolsImageToPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/html-to-pdf': {
+      id: '/_site/tools/html-to-pdf'
+      path: '/tools/html-to-pdf'
+      fullPath: '/tools/html-to-pdf'
+      preLoaderRoute: typeof SiteToolsHtmlToPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/extract-pages': {
+      id: '/_site/tools/extract-pages'
+      path: '/tools/extract-pages'
+      fullPath: '/tools/extract-pages'
+      preLoaderRoute: typeof SiteToolsExtractPagesRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/crop-pdf': {
+      id: '/_site/tools/crop-pdf'
+      path: '/tools/crop-pdf'
+      fullPath: '/tools/crop-pdf'
+      preLoaderRoute: typeof SiteToolsCropPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/compress-pdf': {
+      id: '/_site/tools/compress-pdf'
+      path: '/tools/compress-pdf'
+      fullPath: '/tools/compress-pdf'
+      preLoaderRoute: typeof SiteToolsCompressPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/compress-image': {
+      id: '/_site/tools/compress-image'
+      path: '/tools/compress-image'
+      fullPath: '/tools/compress-image'
+      preLoaderRoute: typeof SiteToolsCompressImageRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/chat-with-pdf': {
+      id: '/_site/tools/chat-with-pdf'
+      path: '/tools/chat-with-pdf'
+      fullPath: '/tools/chat-with-pdf'
+      preLoaderRoute: typeof SiteToolsChatWithPdfRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/tools/$slug': {
+      id: '/_site/tools/$slug'
+      path: '/tools/$slug'
+      fullPath: '/tools/$slug'
+      preLoaderRoute: typeof SiteToolsSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/blog/$slug': {
+      id: '/_site/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof SiteBlogSlugRouteImport
       parentRoute: typeof SiteRoute
     }
   }
@@ -800,13 +800,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
