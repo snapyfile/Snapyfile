@@ -269,7 +269,7 @@ export function getTool(slug: string): ToolConfig | undefined {
 
 // Temporarily disabled tools, shown on the Tools grid as "Coming Soon",
 // hidden from the mega-menu and Popular Tools.
-const COMING_SOON_SLUGS: readonly string[] = ["chat-with-pdf", "translate-pdf"];
+const COMING_SOON_SLUGS: readonly string[] = ["chat-with-pdf", "translate-pdf", "scan-pdf"];
 
 export function isComingSoon(slug: string): boolean {
   return COMING_SOON_SLUGS.includes(slug);

@@ -59,7 +59,7 @@ export function QrCodeTool() {
           to="/tools"
           className="inline-flex items-center gap-xs text-slate-gray hover:text-coral transition-colors font-label-md text-label-md"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_back</span>
+          <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">arrow_back</span>
           Back to all tools
         </Link>
       </nav>
@@ -116,7 +116,7 @@ export function QrCodeTool() {
 
         {error && (
           <div role="alert" className="p-md rounded-lg bg-coral/10 text-navy border border-coral/30 flex items-start gap-xs">
-            <span className="material-symbols-outlined text-coral" style={{ fontSize: 20 }}>error</span>
+            <span className="material-symbols-outlined text-coral" style={{ fontSize: 20 }} aria-hidden="true">error</span>
             <p className="font-body-md text-body-md">{error}</p>
           </div>
         )}
@@ -144,7 +144,7 @@ export function QrCodeTool() {
                 onClick={playDownloadSound}
                 className="w-full md:w-72 bg-coral text-white h-[56px] rounded-lg font-label-md text-label-md font-semibold shadow-sm hover:bg-coral-hover active:scale-95 transition-all flex items-center justify-center gap-xs"
               >
-                <span className="material-symbols-outlined">download</span>
+                <span className="material-symbols-outlined" aria-hidden="true">download</span>
                 Download PNG
               </a>
               <button type="button" onClick={reset} className="font-label-md text-label-md text-coral hover:underline">

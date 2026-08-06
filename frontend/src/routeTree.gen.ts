@@ -13,6 +13,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SiteRouteImport } from './routes/_site'
 import { Route as SiteIndexRouteImport } from './routes/_site.index'
 import { Route as SiteTermsAndConditionsRouteImport } from './routes/_site.terms-and-conditions'
+import { Route as SiteSecurityRouteImport } from './routes/_site.security'
 import { Route as SitePrivacyPolicyRouteImport } from './routes/_site.privacy-policy'
 import { Route as SiteContactRouteImport } from './routes/_site.contact'
 import { Route as SiteAboutRouteImport } from './routes/_site.about'
@@ -63,6 +64,11 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
 const SiteTermsAndConditionsRoute = SiteTermsAndConditionsRouteImport.update({
   id: '/terms-and-conditions',
   path: '/terms-and-conditions',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteSecurityRoute = SiteSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => SiteRoute,
 } as any)
 const SitePrivacyPolicyRoute = SitePrivacyPolicyRouteImport.update({
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof SiteAboutRoute
   '/contact': typeof SiteContactRoute
   '/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/security': typeof SiteSecurityRoute
   '/terms-and-conditions': typeof SiteTermsAndConditionsRoute
   '/blog/$slug': typeof SiteBlogSlugRoute
   '/tools/$slug': typeof SiteToolsSlugRoute
@@ -269,6 +276,7 @@ export interface FileRoutesByTo {
   '/about': typeof SiteAboutRoute
   '/contact': typeof SiteContactRoute
   '/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/security': typeof SiteSecurityRoute
   '/terms-and-conditions': typeof SiteTermsAndConditionsRoute
   '/': typeof SiteIndexRoute
   '/blog/$slug': typeof SiteBlogSlugRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/_site/about': typeof SiteAboutRoute
   '/_site/contact': typeof SiteContactRoute
   '/_site/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/_site/security': typeof SiteSecurityRoute
   '/_site/terms-and-conditions': typeof SiteTermsAndConditionsRoute
   '/_site/': typeof SiteIndexRoute
   '/_site/blog/$slug': typeof SiteBlogSlugRoute
@@ -348,6 +357,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/privacy-policy'
+    | '/security'
     | '/terms-and-conditions'
     | '/blog/$slug'
     | '/tools/$slug'
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/privacy-policy'
+    | '/security'
     | '/terms-and-conditions'
     | '/'
     | '/blog/$slug'
@@ -422,6 +433,7 @@ export interface FileRouteTypes {
     | '/_site/about'
     | '/_site/contact'
     | '/_site/privacy-policy'
+    | '/_site/security'
     | '/_site/terms-and-conditions'
     | '/_site/'
     | '/_site/blog/$slug'
@@ -488,6 +500,13 @@ declare module '@tanstack/react-router' {
       path: '/terms-and-conditions'
       fullPath: '/terms-and-conditions'
       preLoaderRoute: typeof SiteTermsAndConditionsRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/security': {
+      id: '/_site/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SiteSecurityRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/privacy-policy': {
@@ -721,6 +740,7 @@ interface SiteRouteChildren {
   SiteAboutRoute: typeof SiteAboutRoute
   SiteContactRoute: typeof SiteContactRoute
   SitePrivacyPolicyRoute: typeof SitePrivacyPolicyRoute
+  SiteSecurityRoute: typeof SiteSecurityRoute
   SiteTermsAndConditionsRoute: typeof SiteTermsAndConditionsRoute
   SiteIndexRoute: typeof SiteIndexRoute
   SiteBlogSlugRoute: typeof SiteBlogSlugRoute
@@ -758,6 +778,7 @@ const SiteRouteChildren: SiteRouteChildren = {
   SiteAboutRoute: SiteAboutRoute,
   SiteContactRoute: SiteContactRoute,
   SitePrivacyPolicyRoute: SitePrivacyPolicyRoute,
+  SiteSecurityRoute: SiteSecurityRoute,
   SiteTermsAndConditionsRoute: SiteTermsAndConditionsRoute,
   SiteIndexRoute: SiteIndexRoute,
   SiteBlogSlugRoute: SiteBlogSlugRoute,

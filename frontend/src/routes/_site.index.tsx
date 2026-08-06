@@ -1,6 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ALL_TOOLS } from "../lib/tools";
 import { DecorBackground } from "../components/DecorBackground";
+import { ReviewsSection } from "../components/ReviewsSection";
+import { SecurityBadges } from "../components/SecurityBadges";
 import { ToolSearchBar } from "../components/ToolSearchBar";
 import {
   Accordion,
@@ -109,7 +111,7 @@ function HomePage() {
               </>
             );
             const cardClass =
-              "group bg-white border border-outline-variant/20 rounded-xl p-3.5 sm:p-md flex flex-col items-start text-left shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl active:scale-[0.98] min-h-[132px] sm:min-h-[168px] h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+              "group bg-white border border-[#b71422] rounded-xl p-3.5 sm:p-md flex flex-col items-start text-left shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-coral hover:shadow-xl active:scale-[0.98] min-h-[132px] sm:min-h-[168px] h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
             return (
               <Link
@@ -170,39 +172,11 @@ function HomePage() {
 
 
       {/* Reviews */}
-      <section className="bg-transparent border-y border-cool-gray py-xl">
-        <div className="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop">
-          <div className="text-center mb-lg">
-            <h2 className="font-headline-lg text-headline-lg text-navy mb-xs">
-              Loved by thousands of users
-            </h2>
-            <p className="font-body-md text-body-md text-slate-gray">
-              Here's what people are saying about SnapyFile.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-md">
-          {REVIEWS.map((r) => (
-            <div
-              key={r.name}
-              className="bg-[#070F2A] border border-coral/30 rounded-xl p-md flex flex-col gap-3 shadow-lg"
-            >
-              <div className="flex gap-0.5 text-coral" role="img" aria-label="Rated 5 out of 5 stars">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <span key={i} className="material-symbols-outlined" style={{ fontSize: 20, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">
-                    star
-                  </span>
-                ))}
-              </div>
-              <p className="font-body-md text-body-md text-white/90 leading-relaxed">
-                “{r.quote}”
-              </p>
-              <div className="mt-auto pt-2 border-t border-coral/25">
-                <p className="font-label-md text-label-md text-white font-semibold">{r.name}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        </div>
+      <ReviewsSection />
+
+      {/* Certificates / trust badges */}
+      <section className="max-w-7xl mx-auto w-full px-margin-mobile md:px-margin-desktop py-xl">
+        <SecurityBadges />
       </section>
 
       {/* FAQ */}
@@ -243,24 +217,6 @@ const TRUST_TAGS = [
   { icon: "bolt", label: "No Sign-Up Needed" },
 ];
 
-const REVIEWS = [
-  {
-    quote: "Converted a 40-page Word doc to PDF in seconds. The formatting stayed perfect, I was really impressed.",
-    name: "Ananya S.",
-  },
-  {
-    quote: "Finally a PDF site that doesn't drown you in ads or force a signup. Merged 6 files in one go, done.",
-    name: "Rahul M.",
-  },
-  {
-    quote: "The fact that files aren't stored is the real deal for me. Fast, clean, exactly what I needed.",
-    name: "Priya K.",
-  },
-  {
-    quote: "Split, compressed, and downloaded on my phone in under a minute. UI is refreshingly simple.",
-    name: "Vikram T.",
-  },
-];
 
 const FAQS = [
   {

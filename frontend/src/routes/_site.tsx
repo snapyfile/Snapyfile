@@ -1,8 +1,12 @@
 import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { DecorBackground } from "../components/DecorBackground";
+import { DownloadFeedbackPrompt } from "../components/DownloadFeedbackPrompt";
+import { startKeepAlive } from "../lib/keep-alive";
+import { ToolFaqSection } from "../components/ToolFaqSection";
+import { RelatedTools } from "../components/RelatedTools";
 
 // Heavy, below-the-fold SEO copy for tool pages, loaded only when a tool page renders.
 const ToolSeoContent = lazy(() =>
@@ -18,6 +22,10 @@ function SiteLayout() {
   const match = /^\/tools\/([a-z0-9-]+)\/?$/.exec(pathname);
   const toolSlug = match?.[1];
 
+  useEffect(() => {
+    startKeepAlive();
+  }, []);
+
   return (
     <div
       className="min-h-dvh flex flex-col text-on-surface relative overflow-x-hidden bg-background"
@@ -31,12 +39,17 @@ function SiteLayout() {
         <DecorBackground />
         <Outlet />
         {toolSlug && (
-          <Suspense fallback={null}>
-            <ToolSeoContent slug={toolSlug} />
-          </Suspense>
+          <>
+            <ToolFaqSection slug={toolSlug} />
+            <Suspense fallback={null}>
+              <ToolSeoContent slug={toolSlug} />
+            </Suspense>
+            <RelatedTools slug={toolSlug} />
+          </>
         )}
       </main>
       <SiteFooter />
+      <DownloadFeedbackPrompt />
     </div>
   );
 }

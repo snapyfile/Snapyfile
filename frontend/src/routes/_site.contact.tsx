@@ -58,7 +58,7 @@ function ContactPage() {
               role="status"
               className="mb-5 p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 flex items-center gap-2"
             >
-              <span className="material-symbols-outlined">check_circle</span>
+              <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
               <span className="font-body-md text-body-md">
                 Thanks, your message has been sent. We'll get back to you shortly.
               </span>
@@ -118,7 +118,7 @@ function ContactPage() {
               className="w-full h-14 bg-coral hover:bg-coral-hover text-white font-label-md text-label-md font-semibold rounded-xl shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
             >
               <span>Send message</span>
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
                 send
               </span>
             </button>
@@ -132,7 +132,7 @@ function ContactPage() {
               href="mailto:snapyfile@gmail.com"
               className="font-body-md text-body-md text-coral font-semibold hover:underline flex items-center gap-2"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
                 mail
               </span>
               snapyfile@gmail.com

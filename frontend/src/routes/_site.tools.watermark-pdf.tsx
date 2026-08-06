@@ -47,7 +47,7 @@ function WatermarkPdfPage() {
           <details className="group rounded-lg bg-white border border-cool-gray">
             <summary className="flex justify-between items-center px-4 py-3 cursor-pointer list-none font-label-md text-label-md text-navy">
               Advanced options
-              <span className="material-symbols-outlined transition-transform group-open:rotate-180 text-slate-gray">
+              <span className="material-symbols-outlined transition-transform group-open:rotate-180 text-slate-gray" aria-hidden="true">
                 expand_more
               </span>
             </summary>

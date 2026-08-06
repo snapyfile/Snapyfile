@@ -71,8 +71,7 @@ export function ToolSearchBar() {
                   >
                     <span
                       className="material-symbols-outlined text-coral shrink-0"
-                      style={{ fontSize: 20 }}
-                    >
+                      style={{ fontSize: 20 }} aria-hidden="true">
                       {tool.icon}
                     </span>
                     <span className="font-body-md text-body-md text-on-surface truncate">
@@ -92,8 +91,7 @@ export function ToolSearchBar() {
                     >
                       <span
                         className="material-symbols-outlined text-coral shrink-0"
-                        style={{ fontSize: 20 }}
-                      >
+                        style={{ fontSize: 20 }} aria-hidden="true">
                         {tool.icon}
                       </span>
                       <span className="font-body-md text-body-md text-on-surface truncate">

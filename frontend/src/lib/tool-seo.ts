@@ -1,4 +1,5 @@
 import { SEO_META } from "../content/seo/meta";
+import ogImage from "../assets/header-logo.webp?url";
 
 export function hasToolSeo(slug: string): boolean {
   return slug in SEO_META;
@@ -28,7 +29,9 @@ export function toolHead(slug: string) {
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { property: "og:url", content: path },
+      { property: "og:image", content: ogImage },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: ogImage },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
     ],

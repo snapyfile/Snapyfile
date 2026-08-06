@@ -1,10 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import wordmark from "../assets/footer-logo.webp";
+import { ReviewDialog } from "./ReviewDialog";
 
 export function SiteFooter() {
+  const [reviewOpen, setReviewOpen] = useState(false);
+
   const linkClass = "font-label-sm text-label-sm text-navy/90 hover:text-coral transition-colors";
   const headingClass =
     "font-label-md text-label-md text-navy font-semibold mb-3 uppercase tracking-wide";
+  const actionClass =
+    "inline-flex items-center gap-1.5 font-label-sm text-label-sm text-navy/90 hover:text-coral transition-colors text-left";
 
   return (
     <footer className="w-full bg-surface-container border-t border-outline-variant/20 relative z-10">
@@ -72,12 +78,22 @@ export function SiteFooter() {
                   Contact
                 </Link>
               </li>
+              <li>
+                <button type="button" onClick={() => setReviewOpen(true)} className={actionClass}>
+                  Write a review
+                </button>
+              </li>
             </ul>
           </div>
 
           <div>
-            <h3 className={headingClass}>Legal</h3>
+            <h3 className={headingClass}>Legal &amp; Security</h3>
             <ul className="flex flex-col gap-2">
+              <li>
+                <Link to="/security" className={linkClass}>
+                  Security
+                </Link>
+              </li>
               <li>
                 <Link to="/privacy-policy" className={linkClass}>
                   Privacy Policy
@@ -101,6 +117,8 @@ export function SiteFooter() {
           </p>
         </div>
       </div>
+
+      <ReviewDialog open={reviewOpen} onClose={() => setReviewOpen(false)} />
     </footer>
   );
 }

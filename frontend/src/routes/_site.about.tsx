@@ -49,7 +49,7 @@ function AboutPage() {
           <div key={f.title} className="p-lg bg-light-gray border border-cool-gray rounded-xl flex flex-col items-center text-center">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-coral mb-md shadow-sm">
 
-              <span className="material-symbols-outlined" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">
                 {f.icon}
               </span>
             </div>
@@ -129,13 +129,24 @@ function AboutPage() {
           </h2>
           <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
             {[
-              { initials: "DS", name: "Dhruvil Shitole" },
-              { initials: "PV", name: "Parth Vaghela" },
+              {
+                initials: "DS",
+                name: "Dhruvil Shitole",
+                linkedin: "https://www.linkedin.com/in/dhruvil-shitole-b56b10259/",
+              },
+              {
+                initials: "PV",
+                name: "Parth Vaghela",
+                linkedin: "https://www.linkedin.com/in/parth-vaghela-02a8873a4/",
+              },
             ].map((founder) => (
-              <article
+              <a
                 key={founder.name}
+                href={founder.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-founder-card
-                className="relative flex min-h-20 w-full min-w-0 items-center gap-3 rounded-xl border border-cool-gray bg-light-gray px-4 py-3"
+                className="group relative flex min-h-20 w-full min-w-0 items-center gap-3 rounded-xl border border-cool-gray bg-light-gray px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-coral hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
               >
                 <div
                   aria-hidden="true"
@@ -144,14 +155,14 @@ function AboutPage() {
                   {founder.initials}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-label-md text-label-md font-semibold text-navy">
+                  <h3 className="font-label-md text-label-md font-semibold text-navy group-hover:text-coral group-hover:underline">
                     {founder.name}
                   </h3>
                   <p className="mt-0.5 font-label-sm text-label-sm text-slate-gray">
                     Co-Founder
                   </p>
                 </div>
-              </article>
+              </a>
             ))}
           </div>
           <p className="mt-4 text-center font-label-sm text-label-sm text-slate-gray">

@@ -60,7 +60,7 @@ function ToolPage() {
           to="/tools"
           className="inline-flex items-center gap-xs text-slate-gray hover:text-coral transition-colors font-label-md text-label-md"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
             arrow_back
           </span>
           Back to all tools
@@ -78,45 +78,6 @@ function ToolPage() {
 
       <ToolConverter tool={tool} />
 
-      <section className="mt-xl max-w-2xl mx-auto border-t border-outline-variant pt-xl">
-        <h2 className="font-headline-md text-headline-md text-navy mb-md">Frequently asked questions</h2>
-        <div className="space-y-md">
-          <details className="group bg-white rounded-lg border border-cool-gray">
-            <summary className="flex justify-between items-center p-md cursor-pointer list-none font-label-md text-label-md">
-              Is my file stored?
-              <span className="material-symbols-outlined transition-transform group-open:rotate-180">
-                expand_more
-              </span>
-            </summary>
-            <div className="px-md pb-md text-slate-gray font-body-md">
-              No. Files are sent securely to our conversion service, converted, and returned to you, nothing is retained after your download.
-            </div>
-          </details>
-          <details className="group bg-white rounded-lg border border-cool-gray">
-            <summary className="flex justify-between items-center p-md cursor-pointer list-none font-label-md text-label-md">
-              What kind of files can I upload?
-              <span className="material-symbols-outlined transition-transform group-open:rotate-180">
-                expand_more
-              </span>
-            </summary>
-            <div className="px-md pb-md text-slate-gray font-body-md">
-              Everyday documents and images work great. Very large files may take longer or fail to process, if that happens, try splitting or compressing the file first.
-            </div>
-          </details>
-
-          <details className="group bg-white rounded-lg border border-cool-gray">
-            <summary className="flex justify-between items-center p-md cursor-pointer list-none font-label-md text-label-md">
-              Why does the first conversion feel slow?
-              <span className="material-symbols-outlined transition-transform group-open:rotate-180">
-                expand_more
-              </span>
-            </summary>
-            <div className="px-md pb-md text-slate-gray font-body-md">
-              Our conversion service scales down when idle, so the very first request in a while can take up to a minute. Subsequent conversions are much faster.
-            </div>
-          </details>
-        </div>
-      </section>
     </div>
   );
 }

@@ -57,7 +57,7 @@ export function ToolSeoContent({ slug }: { slug: string }) {
           <ul className="grid sm:grid-cols-2 gap-2">
             {seo.features.map((f) => (
               <li key={f} className="flex gap-2 font-body-md text-body-md text-slate-gray">
-                <span className="material-symbols-outlined text-coral shrink-0" style={{ fontSize: 20 }}>
+                <span className="material-symbols-outlined text-coral shrink-0" style={{ fontSize: 20 }} aria-hidden="true">
                   check_circle
                 </span>
                 <span>{f}</span>
@@ -78,7 +78,7 @@ export function ToolSeoContent({ slug }: { slug: string }) {
           <ul className="space-y-2">
             {seo.useCases.map((u) => (
               <li key={u} className="flex gap-2 font-body-md text-body-md text-slate-gray">
-                <span className="material-symbols-outlined text-coral shrink-0" style={{ fontSize: 20 }}>
+                <span className="material-symbols-outlined text-coral shrink-0" style={{ fontSize: 20 }} aria-hidden="true">
                   arrow_right
                 </span>
                 <span>{u}</span>
@@ -116,46 +116,6 @@ export function ToolSeoContent({ slug }: { slug: string }) {
             </table>
           </div>
         </Section>
-
-        <Section title="Frequently asked questions">
-          <div className="space-y-2">
-            {seo.faqs.map((f) => (
-              <details
-                key={f.q}
-                className="group rounded-xl border border-cool-gray bg-white p-md"
-              >
-                <summary className="cursor-pointer list-none font-label-md text-label-md text-navy font-semibold flex items-start justify-between gap-3">
-                  {f.q}
-                  <span
-                    className="material-symbols-outlined text-coral shrink-0 transition-transform group-open:rotate-180"
-                    style={{ fontSize: 20 }}
-                    aria-hidden="true"
-                  >
-                    expand_more
-                  </span>
-                </summary>
-                <p className="mt-2 font-body-md text-body-md text-slate-gray leading-relaxed">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </Section>
-
-        {seo.related.length > 0 && (
-          <Section title="Related tools">
-            <div className="flex flex-wrap gap-2">
-              {seo.related.map((s) => (
-                <Link
-                  key={s}
-                  to="/tools/$slug"
-                  params={{ slug: s }}
-                  className="inline-flex items-center gap-2 rounded-full border border-cool-gray bg-white px-4 py-2 font-label-md text-label-md text-navy hover:border-coral hover:text-coral transition-colors"
-                >
-                  {TITLES.get(s) ?? s}
-                </Link>
-              ))}
-            </div>
-          </Section>
-        )}
 
         <section className="rounded-2xl bg-light-gray border border-cool-gray p-lg text-center">
           <p className="font-body-lg text-body-lg text-navy mb-md">{seo.cta}</p>

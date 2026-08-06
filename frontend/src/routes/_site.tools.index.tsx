@@ -95,7 +95,7 @@ function ToolsPage() {
                       key={tool.slug}
                       title="This feature is coming soon!"
                       aria-disabled="true"
-                      className="relative block bg-surface-container-lowest p-3.5 sm:p-md rounded-xl border border-transparent shadow-soft opacity-75 cursor-not-allowed select-none"
+                      className="relative block bg-surface-container-lowest p-3.5 sm:p-md rounded-xl border border-[#b71422] shadow-soft opacity-75 cursor-not-allowed select-none"
                     >
                       <span className="absolute top-3 right-3 rounded-full bg-slate-gray/90 text-white px-2.5 py-1 font-label-md text-[11px] leading-none font-semibold">
                         Coming Soon
@@ -107,7 +107,7 @@ function ToolsPage() {
                       key={tool.slug}
                       to="/tools/$slug"
                       params={{ slug: tool.slug }}
-                      className="group block bg-surface-container-lowest p-3.5 sm:p-md rounded-xl border border-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:shadow-lg shadow-soft"
+                      className="group block bg-surface-container-lowest p-3.5 sm:p-md rounded-xl border border-[#b71422] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:shadow-lg shadow-soft"
                     >
                       <ToolCardBody tool={tool} />
                     </Link>
@@ -116,7 +116,7 @@ function ToolsPage() {
                       key={tool.slug}
                       to="/tools/$slug"
                       params={{ slug: tool.slug }}
-                      className="group block bg-surface-container-lowest p-3.5 sm:p-md rounded-xl border border-transparent transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:shadow-lg shadow-soft"
+                      className="group block bg-surface-container-lowest p-3.5 sm:p-md rounded-xl border border-[#b71422] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:shadow-lg shadow-soft"
                     >
                       <ToolCardBody tool={tool} />
                     </Link>
@@ -148,7 +148,7 @@ function ToolCardBody({ tool }: { tool: { title: string; cardDescription: string
   return (
     <>
       <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-lg bg-primary-fixed text-primary mb-2 sm:mb-base">
-        <span className="material-symbols-outlined text-[22px] sm:text-[28px]">
+        <span className="material-symbols-outlined text-[22px] sm:text-[28px]" aria-hidden="true">
           {tool.icon}
         </span>
       </div>

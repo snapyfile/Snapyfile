@@ -142,7 +142,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
           }`}
         >
           <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-md">
-            <span className="material-symbols-outlined text-primary" style={{ fontSize: 40 }}>
+            <span className="material-symbols-outlined text-primary" style={{ fontSize: 40 }} aria-hidden="true">
               {tool.icon}
             </span>
           </div>
@@ -164,7 +164,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
         <div className="mb-md p-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-soft flex items-center justify-between gap-md">
           <div className="flex items-center gap-md min-w-0">
             <div className="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-secondary">draft</span>
+              <span className="material-symbols-outlined text-secondary" aria-hidden="true">draft</span>
             </div>
             <div className="min-w-0">
               <p className="font-label-md text-label-md text-on-surface truncate">{file.name}</p>
@@ -189,7 +189,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
           role="alert"
           className="mb-md p-md rounded-lg bg-error-container text-on-error-container border border-error/20 flex items-start gap-xs"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
             error
           </span>
           <p className="font-body-md text-body-md">{error}</p>
@@ -240,7 +240,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
         {status === "done" && downloadUrl && (
           <div className="w-full flex flex-col items-center gap-md">
             <div className="flex items-center gap-xs text-green-600 font-label-md text-label-md">
-              <span className="material-symbols-outlined">check_circle</span>
+              <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
               Conversion complete!
             </div>
             <a
@@ -249,7 +249,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
               onClick={playDownloadSound}
               className="w-full md:w-64 bg-green-600 text-white h-[56px] rounded-lg font-label-md text-label-md font-bold shadow-lg hover:bg-green-700 active:scale-95 transition-all flex items-center justify-center gap-xs"
             >
-              <span className="material-symbols-outlined">download</span>
+              <span className="material-symbols-outlined" aria-hidden="true">download</span>
               Download result
             </a>
             <button

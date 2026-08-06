@@ -13,6 +13,13 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GA_MEASUREMENT_ID, trackPageView } from "../lib/analytics";
 
+const POPULAR_404_TOOLS = [
+  { slug: "merge-pdf", title: "Merge PDF" },
+  { slug: "split-pdf", title: "Split PDF" },
+  { slug: "compress-pdf", title: "Compress PDF" },
+  { slug: "pdf-to-word", title: "PDF to Word" },
+];
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -28,6 +35,24 @@ function NotFoundComponent() {
             className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-label-md font-bold text-on-primary transition-colors hover:opacity-90"
           >
             Go home
+          </Link>
+        </div>
+        <p className="mt-8 text-label-md font-semibold text-on-surface">Popular tools</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {POPULAR_404_TOOLS.map((t) => (
+            <Link
+              key={t.slug}
+              to="/tools/$slug"
+              params={{ slug: t.slug }}
+              className="inline-flex items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-label-md text-on-surface transition-colors hover:text-primary hover:border-primary"
+            >
+              {t.title}
+            </Link>
+          ))}
+        </div>
+        <div className="mt-4">
+          <Link to="/tools" className="text-label-md font-semibold text-primary hover:opacity-90">
+            Browse all tools
           </Link>
         </div>
       </div>
@@ -93,7 +118,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/favicon.png", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
+      { rel: "icon", href: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { rel: "icon", href: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -102,7 +132,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,arrow_downward,arrow_forward,arrow_right,arrow_upward,article,auto_awesome,bolt,branding_watermark,build,call_merge,check_circle,close,cloud_done,co_present,code,compress,content_cut,crop,delete_sweep,description,document_scanner,download,draft,drag_indicator,edit_note,error,expand_more,file_copy,forum,grid_view,hd,history_toggle_off,image,lock,lock_open,mail,menu,photo_library,picture_as_pdf,pin,privacy_tip,qr_code_2,reorder,schedule,search,security,send,sentiment_very_satisfied,shield,slideshow,star,sync_alt,table_chart,translate,verified_user,visibility_off,workspace_premium&display=block",
+        href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_back,arrow_downward,arrow_forward,arrow_right,arrow_upward,article,auto_awesome,bolt,branding_watermark,bug_report,build,call_merge,check_circle,close,cloud_done,co_present,code,compress,content_cut,crop,delete_sweep,description,document_scanner,download,draft,drag_indicator,edit_note,encrypted,error,expand_more,file_copy,forum,grid_view,hd,history_toggle_off,image,lock,lock_open,mail,menu,photo_library,picture_as_pdf,pin,privacy_tip,qr_code_2,rate_review,reorder,schedule,search,security,send,sentiment_very_satisfied,shield,slideshow,star,sync_alt,table_chart,translate,verified_user,visibility_off,workspace_premium&display=block",
       },
     ],
     scripts: [
