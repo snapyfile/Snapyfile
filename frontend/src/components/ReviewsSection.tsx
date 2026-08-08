@@ -9,7 +9,9 @@ export function ReviewsSection() {
   const [open, setOpen] = useState(false);
   const [bugOpen, setBugOpen] = useState(false);
 
-  const refresh = useCallback(() => setUserReviews(getReviews()), []);
+  const refresh = useCallback(() => {
+    void getReviews(8).then(setUserReviews);
+  }, []);
 
   useEffect(() => {
     refresh();
@@ -17,7 +19,7 @@ export function ReviewsSection() {
     return () => window.removeEventListener(REVIEWS_UPDATED_EVENT, refresh);
   }, [refresh]);
 
-  const reviews = userReviews.slice(0, 8);
+  const reviews = userReviews;
 
   const average =
     reviews.reduce((sum, r) => sum + r.rating, 0) / (reviews.length || 1);
@@ -77,9 +79,11 @@ export function ReviewsSection() {
                 className="bg-[#070F2A] border border-coral/30 rounded-xl p-md flex flex-col gap-3 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-coral/60 hover:shadow-xl"
               >
                 <StarRating value={r.rating} size={20} />
-                <p className="font-body-md text-body-md text-white/90 leading-relaxed">
-                  “{r.text}”
-                </p>
+                {r.text ? (
+                  <p className="font-body-md text-body-md text-white/90 leading-relaxed">
+                    “{r.text}”
+                  </p>
+                ) : null}
                 <div className="mt-auto pt-2 border-t border-coral/25">
                   <p className="font-label-md text-label-md text-white font-semibold">{r.name}</p>
                 </div>
