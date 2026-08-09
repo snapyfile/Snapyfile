@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_site/privacy-policy")({
       {
         name: "description",
         content:
-          "How SnapyFile collects, uses, and protects your data. Most tools process files entirely in your browser.",
+          "How SnapyFile collects, uses, and protects your data. Files are processed server-side and deleted immediately after.",
       },
       { property: "og:title", content: "Privacy Policy | SnapyFile" },
       {
@@ -24,13 +24,13 @@ function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      lastUpdated="July 14, 2026"
+      lastUpdated="August 7, 2026"
       intro={
         <>
-          SnapyFile (we) provides free, browser-based PDF tools at
-          snapyfile.com (the "Service"). This Privacy Policy explains what information we
-          collect, how we use it, and the choices you have. By using SnapyFile, you agree to the
-          practices described below.
+          SnapyFile ("we," "us," or "our"). This Privacy Policy explains what information we
+          collect when you use SnapyFile (the "Service"), how we use it, and the rights you have.
+          By using SnapyFile, you agree to the practices described in this policy. If you do not
+          agree, please do not use the Service.
         </>
       }
       sections={[
@@ -39,11 +39,14 @@ function PrivacyPage() {
           heading: "1. The Short Version",
           body: (
             <p>
-              Most SnapyFile tools process your files <strong>entirely inside your browser</strong>.
-              Your PDFs are not uploaded to our servers for these tools, they never leave your
-              device. For certain tools that require server-side processing, we describe the
-              handling separately below. We don't require an account, we don't ask for personal
-              details to use the tools, and we don't sell your data.
+              SnapyFile is a free, no account file conversion and editing tool. When you use a
+              tool, your file is uploaded to our server only for the moment it takes to complete
+              the operation you requested, then it is permanently deleted, typically within
+              seconds. We do not use a database to store your files, we do not build a backup of
+              them, and we do not read or inspect their contents except where a specific tool
+              (Chat with PDF, Translate PDF) requires reading text to perform the exact function
+              you asked for. We do not sell your data, and we do not currently use cookies,
+              analytics, or advertising on this site.
             </p>
           ),
         },
@@ -52,44 +55,66 @@ function PrivacyPage() {
           heading: "2. Information We Collect",
           body: (
             <>
-              <h3 className="font-headline-md text-navy mt-2 mb-1">2.1 Your Documents</h3>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>
-                  <strong>Client-side tools</strong> (merge, split, rotate, watermark, compress,
-                  PDF↔image conversion, password protect/unlock, metadata editing): these
-                  operations run locally in your browser using JavaScript. Your files are read
-                  into your browser's memory and processed there, they are not transmitted to
-                  SnapyFile's servers.
-                </li>
-                <li>
-                  <strong>Server-side tools</strong> (where noted on the specific tool page, such
-                  as certain conversions or OCR features): your file is uploaded to our servers
-                  only for the moment it takes to perform the operation, then discarded
-                  immediately. We do not store, review, copy, or retain these files.
-                </li>
-              </ul>
-
-              <h3 className="font-headline-md text-navy mt-4 mb-1">2.2 Automatically Collected Information</h3>
-              <p>Like most websites, we automatically collect limited technical information when you visit, including:</p>
+              <h3 className="font-headline-md text-navy mt-2 mb-1">2.1 Files You Upload</h3>
+              <p>When you use any SnapyFile tool, your file is:</p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>IP address (typically anonymized or truncated)</li>
-                <li>Browser type and version</li>
-                <li>Device type and operating system</li>
-                <li>Pages visited and general usage patterns (e.g., which tool was used)</li>
-                <li>Referring website</li>
-              </ul>
-
-              <h3 className="font-headline-md text-navy mt-4 mb-1">2.3 Cookies and Similar Technologies</h3>
-              <p>We use cookies and similar technologies for:</p>
-              <ul className="list-disc pl-6 space-y-1">
-                <li><strong>Essential functionality</strong> (e.g., remembering your preferences, such as theme)</li>
-                <li><strong>Analytics</strong> (understanding how visitors use the Service, so we can improve it)</li>
-                <li><strong>Advertising</strong> (see Section 4 below)</li>
+                <li>Uploaded to our server and saved temporarily in a private, randomly named folder</li>
+                <li>
+                  Processed using the specific operation you requested (for example, merging,
+                  compressing, converting, or watermarking)
+                </li>
+                <li>Returned to you as a download</li>
+                <li>
+                  Permanently deleted from our server immediately afterward, typically within
+                  seconds, whether the operation succeeds or fails
+                </li>
               </ul>
               <p>
-                You can control or disable cookies through your browser settings. Disabling
-                cookies may affect some features but will not prevent you from using our core PDF
-                tools.
+                We do not store, review, copy, back up, or retain your files after processing
+                completes. We do not use your files for any purpose other than performing the
+                operation you requested, and we do not use your file content to train any AI
+                model.
+              </p>
+              <p>
+                <strong>Exception, Chat with PDF and Translate PDF:</strong> these two tools work
+                by reading the text content of your document in order to answer your question or
+                produce a translation. For these tools only, the extracted text is sent to
+                Google's Gemini API (a third party AI service) to generate the response. See
+                Section 5 for details on this transfer. No other SnapyFile tool reads or inspects
+                your file's content.
+              </p>
+
+              <h3 className="font-headline-md text-navy mt-4 mb-1">
+                2.2 Information You Provide to Us
+              </h3>
+              <p>
+                If you contact us through our Contact form, the information you submit, typically
+                your name, email address, and message content, is stored in our database and
+                reviewed by our team through an internal admin dashboard so that we can respond to
+                you. If you email us directly, we receive whatever information you choose to
+                include in that email. Either way, we use this information only to respond to your
+                inquiry and do not use it for marketing without your separate consent, and it is
+                not visible to other users of the Service.
+              </p>
+
+              <h3 className="font-headline-md text-navy mt-4 mb-1">
+                2.3 Automatically Collected Technical Information
+              </h3>
+              <p>
+                Like any web service, our hosting provider automatically logs basic technical
+                information with each request, which may include your IP address, browser type,
+                device type, and the page or endpoint accessed. This is standard server log data
+                used for security, abuse prevention, and diagnosing technical issues. It is not
+                run through any analytics platform.
+              </p>
+
+              <h3 className="font-headline-md text-navy mt-4 mb-1">
+                2.4 Cookies and Similar Technologies
+              </h3>
+              <p>
+                We do not currently use cookies, analytics tools, or advertising technologies on
+                SnapyFile. If this changes in the future, we will update this Privacy Policy in
+                advance and, where required by applicable law, request your consent first.
               </p>
             </>
           ),
@@ -99,157 +124,190 @@ function PrivacyPage() {
           heading: "3. How We Use Information",
           body: (
             <>
-              <p>We use the limited information we collect to:</p>
+              <p>We use the limited information described above to:</p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>Operate, maintain, and improve the Service</li>
-                <li>Diagnose technical issues and monitor performance</li>
-                <li>Understand aggregate usage trends</li>
-                <li>Display advertising (see below)</li>
-                <li>Comply with legal obligations</li>
+                <li>Operate, maintain, and secure the Service</li>
+                <li>Perform the specific file operation you request</li>
+                <li>Respond to inquiries submitted through our Contact form</li>
+                <li>Diagnose technical issues and monitor server performance</li>
+                <li>Comply with applicable legal obligations</li>
               </ul>
               <p>
-                We do <strong>not</strong> use your document content for AI training, do not read
-                or inspect the contents of your files, and do not sell your document contents to
-                any third party.
+                We do not sell your personal information or your document content to any third
+                party, and we do not use your document content for advertising or AI training
+                purposes.
               </p>
             </>
           ),
         },
         {
-          id: "advertising",
-          heading: "4. Advertising",
+          id: "legal-basis",
+          heading: "4. Legal Basis for Processing (EEA/UK Users)",
           body: (
             <>
               <p>
-                SnapyFile is supported by advertising, including through <strong>Google AdSense</strong>.
-                Google and its partners may use cookies and similar technologies to serve ads
-                based on your visits to this and other websites.
+                If you are located in the European Economic Area or the United Kingdom, our legal
+                basis for processing your information is:
               </p>
               <ul className="list-disc pl-6 space-y-1">
                 <li>
-                  Learn more at{" "}
-                  <a
-                    href="https://policies.google.com/technologies/partner-sites"
-                    className="text-coral hover:underline"
-                  >
-                    policies.google.com/technologies/partner-sites
-                  </a>
+                  <strong>Performance of a contract:</strong> processing your file is necessary to
+                  provide the specific tool or service you requested
                 </li>
                 <li>
-                  Opt out via{" "}
-                  <a href="https://adssettings.google.com" className="text-coral hover:underline">
-                    Google Ads Settings
-                  </a>{" "}
-                  or{" "}
-                  <a href="http://www.aboutads.info" className="text-coral hover:underline">
-                    aboutads.info
-                  </a>
+                  <strong>Legitimate interests:</strong> for basic security logging, abuse
+                  prevention, and service diagnostics, provided these interests are not overridden
+                  by your rights
+                </li>
+                <li>
+                  <strong>Consent:</strong> where we introduce any future feature (such as cookies
+                  or analytics) that legally requires your consent, which we will request
+                  separately at that time
                 </li>
               </ul>
-              <p>
-                We may introduce additional advertising or monetization partners in the future;
-                this policy will be updated accordingly.
-              </p>
             </>
           ),
         },
         {
           id: "third-parties",
-          heading: "5. Third-Party Service Providers",
+          heading: "5. Third Party Service Providers",
           body: (
             <>
-              <p>We may use third-party services for functions such as:</p>
-              <ul className="list-disc pl-6 space-y-1">
-                <li>Website hosting (e.g., Vercel, Netlify, Cloudflare)</li>
-                <li>Analytics (e.g., Google Analytics or similar)</li>
-                <li>Advertising (e.g., Google AdSense)</li>
+              <p>We rely on a small number of third party providers to operate the Service:</p>
+              <ul className="list-disc pl-6 space-y-2">
+                <li>
+                  <strong>Hosting:</strong> our website and backend are hosted on Render. Render
+                  processes technical and connection data as part of delivering the Service; see
+                  Render's Privacy Policy for details.
+                </li>
+                <li>
+                  <strong>AI processing (Chat with PDF, Translate PDF only):</strong> for these two
+                  tools, the text extracted from your document is sent to Google's Gemini API to
+                  generate the requested answer or translation. This is the only scenario in which
+                  your document content is shared with a third party. See Google's Privacy Policy
+                  for how Google handles data submitted to its APIs.
+                </li>
+                <li>
+                  <strong>Database (Contact form submissions):</strong> information you submit
+                  through our Contact form is stored using Supabase, a database provider, so our
+                  team can review and respond to it via an internal admin dashboard. See Supabase's
+                  Privacy Policy for details.
+                </li>
               </ul>
               <p>
-                These providers may collect information as described in their own privacy
-                policies. We select providers that maintain reasonable security and privacy
-                standards, but we encourage you to review their policies independently.
+                We do not currently use any analytics or advertising services. Should this change,
+                we will update this section in advance.
+              </p>
+              <p>
+                We select providers that maintain reasonable security and privacy standards, but
+                each provider is responsible for its own practices, and we encourage you to review
+                their policies independently.
               </p>
             </>
           ),
         },
         {
+          id: "international",
+          heading: "6. International Data Transfers",
+          body: (
+            <p>
+              Because our service providers (including Render and Google) may process data in
+              countries other than your own, your information may be transferred to, stored, and
+              processed in jurisdictions with different data protection laws than your home
+              country. Where required, we rely on our providers' own compliance mechanisms (such
+              as Standard Contractual Clauses) for these transfers.
+            </p>
+          ),
+        },
+        {
           id: "retention",
-          heading: "6. Data Retention",
+          heading: "7. Data Retention",
           body: (
             <ul className="list-disc pl-6 space-y-2">
               <li>
-                <strong>Client-side processed files</strong>: never stored by us; they exist only
-                in your browser session and are cleared when you close or refresh the tab.
+                <strong>Uploaded and processed files:</strong> automatically deleted from our
+                server, typically within seconds of your download completing, whether the
+                operation succeeds or fails. We do not use a database to store your files and do
+                not keep backups.
               </li>
               <li>
-                <strong>Server-side processed files</strong> (where applicable): discarded as soon
-                as the operation finishes, they are never written to long-term storage.
+                <strong>Chat with PDF and Translate PDF text sent to Google:</strong> governed by
+                Google's own data handling and retention practices for its API products; we do not
+                separately retain a copy on our end after the response is returned to you.
               </li>
               <li>
-                <strong>Technical/analytics data</strong>: retained only as long as necessary for
-                the purposes described above, in aggregated or anonymized form where possible.
+                <strong>Contact form submissions:</strong> retained only as long as reasonably
+                necessary to respond to and resolve your inquiry, after which they may be deleted.
+              </li>
+              <li>
+                <strong>Basic server logs:</strong> retained only as long as necessary for
+                security and diagnostic purposes, then routinely purged or aggregated.
               </li>
             </ul>
           ),
         },
         {
+          id: "security",
+          heading: "8. Data Security",
+          body: (
+            <>
+              <p>
+                We use HTTPS encryption for all data transmitted between your browser and our
+                servers. Uploaded files are processed in temporary, isolated storage on our server
+                and deleted immediately after processing. Because files are not retained beyond
+                that short window, we do not separately encrypt them at rest.
+              </p>
+              <p>
+                We use reasonable technical and organizational measures appropriate to a free, no
+                account service to protect the limited information we handle. However, no method
+                of transmission or storage over the internet is 100% secure, and we cannot
+                guarantee absolute security. You use the Service at your own risk with respect to
+                matters outside our reasonable control.
+              </p>
+            </>
+          ),
+        },
+        {
           id: "your-rights",
-          heading: "7. Your Rights and Choices",
+          heading: "9. Your Rights and Choices",
           body: (
             <>
               <p>
                 Depending on your location, you may have rights under laws such as the GDPR
-                (EU/UK) or CCPA/CPRA (California), including the right to:
+                (EU/UK), CCPA/CPRA (California), or similar frameworks, including the right to:
               </p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>Know what information we collect</li>
-                <li>Request access to or deletion of your information</li>
-                <li>Opt out of the sale or sharing of personal information (we do not sell personal information)</li>
+                <li>Know what information we hold about you</li>
+                <li>Request access to, correction of, or deletion of your information</li>
                 <li>Object to or restrict certain processing</li>
+                <li>Data portability, where applicable</li>
+                <li>
+                  Opt out of the sale or sharing of personal information (we do not sell personal
+                  information)
+                </li>
+                <li>Lodge a complaint with your local data protection authority</li>
               </ul>
               <p>
-                To exercise these rights, contact us at{" "}
+                Because we do not retain your file content after processing (except where Section
+                5 applies) and do not require an account, most requests can typically be resolved
+                by confirming we hold no such data. To exercise any of these rights, contact us at{" "}
                 <a href="mailto:snapyfile@gmail.com" className="text-coral hover:underline">
                   snapyfile@gmail.com
                 </a>
-                . Because we generally do not collect or retain personally identifiable
-                information tied to your document content, most requests can be resolved simply
-                by confirming we hold no such data.
+                .
               </p>
             </>
           ),
         },
         {
           id: "children",
-          heading: "8. Children's Privacy",
+          heading: "10. Children's Privacy",
           body: (
             <p>
               SnapyFile is not directed to children under 13 (or the relevant age of digital
               consent in your jurisdiction), and we do not knowingly collect personal information
-              from children.
-            </p>
-          ),
-        },
-        {
-          id: "security",
-          heading: "9. Data Security",
-          body: (
-            <p>
-              We use reasonable technical and organizational measures to protect information we
-              handle, including encryption in transit (HTTPS) and automatic deletion of any
-              server-processed files. However, no method of transmission or storage is 100%
-              secure, and we cannot guarantee absolute security.
-            </p>
-          ),
-        },
-        {
-          id: "international",
-          heading: "10. International Users",
-          body: (
-            <p>
-              If you access SnapyFile from outside our operating region, be aware that
-              information may be processed in jurisdictions where our service providers operate,
-              which may have different data protection laws than your home country.
+              from children. If you believe a child has provided us with personal information,
+              please contact us and we will take appropriate steps to delete it.
             </p>
           ),
         },
@@ -258,9 +316,11 @@ function PrivacyPage() {
           heading: "11. Changes to This Policy",
           body: (
             <p>
-              We may update this Privacy Policy from time to time. We will post the updated
-              version on this page with a revised "Last updated" date. Continued use of the
-              Service after changes constitutes acceptance of the updated policy.
+              We may update this Privacy Policy from time to time to reflect changes in our
+              practices, the Service, or applicable law. Material changes will be reflected by an
+              updated "Last Updated" date at the top of this page, and where appropriate, we will
+              provide additional notice. Continued use of the Service after changes take effect
+              constitutes acceptance of the updated policy.
             </p>
           ),
         },
@@ -275,6 +335,8 @@ function PrivacyPage() {
                 snapyfile@gmail.com
               </a>
               .
+              <br />
+              Business: SnapyFile
             </p>
           ),
         },

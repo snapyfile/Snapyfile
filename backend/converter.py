@@ -9,9 +9,13 @@ Excel <-> PDF: LibreOffice does xlsx->pdf (with auto column-widening and
 """
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
+
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 
 
 def find_soffice():
@@ -59,6 +63,194 @@ def word_to_pdf(input_path: str, output_path: str) -> str:
     return _office_to_pdf(input_path, output_path)
 
 
+def _find_stream_table_overreach(table) -> int:
+    """
+    pdf2docx has no drawn table lines to work from on many invoices/receipts
+    (common for apps like Vyapar, and for borderless financial statements).
+    Its "stream" table detector clusters text into rows purely by shared
+    y-position, and has no concept of "the table ended here" -- when
+    unrelated content below the real table (e.g. a two-column summary /
+    signature block) happens to align at similar y-bands, it gets dragged
+    into the same table as more rows, sometimes with content from different
+    page regions interleaved into the wrong row/column entirely.
+
+    Detecting this: a real table cell value very rarely repeats identically,
+    verbatim, across many rows in the same column. A short alphabetic phrase
+    (a name, a sentence fragment, a label) repeating in 4+ rows of one column
+    is the fingerprint of this bug, not a coincidence. Purely numeric/currency
+    values are excluded, since totals legitimately repeating across a few
+    summary rows is normal.
+
+    Returns the row index where the real table ends (i.e. everything from
+    this index onward should be treated as corrupted), or len(table.rows) if
+    no corruption is detected.
+    """
+    col_value_rows: dict[int, dict[str, list[int]]] = {}
+    for ri, row in enumerate(table.rows):
+        for ci, cell in enumerate(row.cells):
+            txt = cell.text.strip()
+            if len(txt) > 3 and re.search(r"[A-Za-z]{3,}", txt):
+                col_value_rows.setdefault(ci, {}).setdefault(txt, []).append(ri)
+
+    truncate_at = len(table.rows)
+    for valmap in col_value_rows.values():
+        for _val, rowlist in valmap.items():
+            if len(rowlist) >= 4:
+                truncate_at = min(truncate_at, min(rowlist))
+    return truncate_at
+
+
+def _extract_pdf_tail_as_paragraphs(pdf_path: str, last_good_row_texts: list) -> list:
+    """
+    Once we know the real table ends at a given row, re-extract everything
+    below that point directly from the source PDF instead of trusting the
+    (potentially scrambled) leftover table cells -- pdf2docx can interleave
+    unrelated column-streams from different page regions into the same row,
+    so the corrupted cells aren't just duplicated, they can be genuinely
+    mismatched, and aren't safe to reassemble as-is.
+
+    Locates the cutoff y-position by fuzzy-matching the last known-good row's
+    cell text against the PDF's own text lines (very high confidence when,
+    as is typical, that row is a distinctive "Total" line), then splits
+    remaining text below that line into left/right columns using the largest
+    horizontal gap in word start-positions, and returns it as a flat list of
+    paragraph strings in reading order (left column, then right column).
+    Returns an empty list if the cutoff line can't be confidently located,
+    so callers can safely skip the repair rather than guess.
+    """
+    import pdfplumber
+
+    target_tokens = [t for t in last_good_row_texts if t.strip()]
+    if not target_tokens:
+        return []
+
+    with pdfplumber.open(pdf_path) as pdf:
+        page = pdf.pages[0]
+        words = page.extract_words()
+        if not words:
+            return []
+
+        lines: dict[int, list] = {}
+        for w in words:
+            lines.setdefault(round(w["top"]), []).append(w)
+
+        best_bottom, best_score = None, 0
+        for _top, ws in lines.items():
+            line_text = " ".join(w["text"] for w in sorted(ws, key=lambda w: w["x0"]))
+            norm = line_text.replace(",", "")
+            score = sum(1 for tok in target_tokens if tok.replace(",", "") in norm)
+            if score > best_score:
+                best_score = score
+                best_bottom = max(w["bottom"] for w in ws)
+
+        # Require most tokens to match -- a weak/ambiguous match means we
+        # can't trust the cutoff, so skip the repair rather than risk cutting
+        # in the wrong place.
+        if best_bottom is None or best_score < max(2, len(target_tokens) - 1):
+            return []
+
+        tail_words = [w for w in words if w["top"] > best_bottom + 2]
+        if not tail_words:
+            return []
+
+        xs = sorted(set(w["x0"] for w in tail_words))
+        split_x = None
+        if len(xs) > 1:
+            gaps = [(xs[i + 1] - xs[i], xs[i]) for i in range(len(xs) - 1)]
+            biggest_gap, gap_start = max(gaps)
+            if biggest_gap > 40:  # only split into columns if there's a real gap
+                split_x = gap_start + biggest_gap / 2
+
+        def group_lines(word_list):
+            grouped: dict[int, list] = {}
+            for w in word_list:
+                grouped.setdefault(round(w["top"]), []).append(w)
+            out = []
+            for top in sorted(grouped):
+                line_ws = sorted(grouped[top], key=lambda w: w["x0"])
+                out.append(" ".join(w["text"] for w in line_ws))
+            return out
+
+        if split_x is not None:
+            left = [w for w in tail_words if w["x0"] < split_x]
+            right = [w for w in tail_words if w["x0"] >= split_x]
+            return group_lines(left) + group_lines(right)
+        return group_lines(tail_words)
+
+
+def _repair_pdf2docx_table_overreach(docx_path: str, source_pdf_path: str) -> None:
+    """
+    Runs the detection + repair described above on every table in the
+    converted document, in place. Safe by design: if detection or the PDF
+    cutoff match isn't confident, that table is left exactly as pdf2docx
+    produced it rather than risking a bad edit.
+    """
+    import docx as docx_lib
+
+    doc = docx_lib.Document(docx_path)
+    changed = False
+
+    for table in doc.tables:
+        truncate_at = _find_stream_table_overreach(table)
+        if truncate_at >= len(table.rows) or truncate_at == 0:
+            continue
+
+        last_good_row_texts = [c.text.strip() for c in table.rows[truncate_at - 1].cells]
+        tail_paragraphs = _extract_pdf_tail_as_paragraphs(source_pdf_path, last_good_row_texts)
+        if not tail_paragraphs:
+            continue  # couldn't confidently locate the cutoff -- leave table untouched
+
+        rows_to_remove = table.rows[truncate_at:]
+        tbl_element = table._tbl
+        for row in rows_to_remove:
+            tbl_element.remove(row._tr)
+
+        # pdf2docx sometimes already correctly extracts some of this same
+        # content as separate paragraphs elsewhere in the document (outside
+        # the broken table) -- often chunked differently (merged across a
+        # tab stop, or split at a different line break) than our own
+        # re-extraction, so we compare on normalized substrings rather than
+        # exact equality to still catch and skip those duplicates.
+        def _norm(s: str) -> str:
+            return re.sub(r"\s+", " ", s).strip().lower()
+
+        def _full_paragraph_text(p) -> str:
+            # python-docx's Paragraph.text skips run text nested inside
+            # w:hyperlink elements -- walk the raw XML instead so hyperlinked
+            # text (e.g. a footer link) is still caught by the dedup check.
+            return "".join(node.text or "" for node in p._p.iter() if node.tag.endswith("}t"))
+
+        existing_norm = [_norm(_full_paragraph_text(p)) for p in doc.paragraphs]
+        existing_norm = [e for e in existing_norm if e]
+        deduped = []
+        for text in tail_paragraphs:
+            n = _norm(text)
+            if n and not any(n in existing or existing in n for existing in existing_norm if existing):
+                deduped.append(text)
+        tail_paragraphs = deduped
+        if not tail_paragraphs:
+            continue
+
+        # Insert the correctly re-extracted text as plain paragraphs right
+        # after the table, in the same position in the document flow.
+        anchor = tbl_element
+        for text in tail_paragraphs:
+            new_p = OxmlElement("w:p")
+            run = OxmlElement("w:r")
+            t_el = OxmlElement("w:t")
+            t_el.set(qn("xml:space"), "preserve")
+            t_el.text = text
+            run.append(t_el)
+            new_p.append(run)
+            anchor.addnext(new_p)
+            anchor = new_p
+
+        changed = True
+
+    if changed:
+        doc.save(docx_path)
+
+
 def pdf_to_word(input_path: str, output_path: str) -> str:
     from pdf2docx import Converter
 
@@ -68,7 +260,142 @@ def pdf_to_word(input_path: str, output_path: str) -> str:
     finally:
         cv.close()
 
+    try:
+        _repair_pdf2docx_table_overreach(output_path, input_path)
+    except Exception:
+        # Repair is a best-effort safety net -- if anything about it fails,
+        # fall back to the original pdf2docx output rather than losing the
+        # user's conversion entirely.
+        pass
+
+    try:
+        _restore_dropped_visual_elements(input_path, output_path)
+    except Exception:
+        # Same safety principle: a failed cosmetic restore should never
+        # break or degrade an otherwise-successful conversion.
+        pass
+
     return output_path
+
+
+def _restore_dropped_visual_elements(pdf_path: str, docx_path: str) -> None:
+    """pdf2docx frequently drops two things on invoice/form style PDFs:
+    thin filled 'rule line' rectangles used as underlines or dividers, and
+    solid background fills on highlighted rows (e.g. a 'Total' bar). This
+    restores them using the source PDF's own color, matched by content
+    rather than raw coordinates, since pdf2docx's own table restructuring
+    (and the repair pass above) makes coordinate mapping from the original
+    PDF unreliable. Checks both plain paragraphs and table cells, since
+    _repair_pdf2docx_table_overreach may have converted a former table row
+    into a plain paragraph. This is a heuristic best-effort pass, not a
+    guaranteed fix for every possible PDF layout."""
+    import pdfplumber
+    import docx as docx_lib
+    from collections import Counter
+
+    with pdfplumber.open(pdf_path) as pdf:
+        colors = []
+        for page in pdf.pages:
+            for r in page.rects:
+                c = r.get("non_stroking_color")
+                if r.get("fill") and isinstance(c, (tuple, list)) and len(c) == 3:
+                    colors.append(tuple(c))
+        if not colors:
+            return  # this PDF has no fill-color rules/highlights to restore
+        dominant = Counter(colors).most_common(1)[0][0]
+        hex_color = "".join(f"{round(v * 255):02X}" for v in dominant)
+
+    d = docx_lib.Document(docx_path)
+
+    def set_para_shading(paragraph, hex_c):
+        pPr = paragraph._p.get_or_add_pPr()
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:fill"), hex_c)
+        pPr.append(shd)
+        for run in paragraph.runs:
+            run.bold = True
+            run.font.color.rgb = docx_lib.shared.RGBColor(0xFF, 0xFF, 0xFF)
+
+    def set_cell_shading(cell, hex_c):
+        tcPr = cell._tc.get_or_add_tcPr()
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:color"), "auto")
+        shd.set(qn("w:fill"), hex_c)
+        tcPr.append(shd)
+
+    def add_border(paragraph, hex_c, position="bottom", sz=12):
+        pPr = paragraph._p.get_or_add_pPr()
+        pBdr = pPr.find(qn("w:pBdr"))
+        if pBdr is None:
+            pBdr = OxmlElement("w:pBdr")
+            pPr.append(pBdr)
+        border = OxmlElement(f"w:{position}")
+        border.set(qn("w:val"), "single")
+        border.set(qn("w:sz"), str(sz))
+        border.set(qn("w:space"), "1")
+        border.set(qn("w:color"), hex_c)
+        pBdr.append(border)
+
+    # 1) Title rule: first short, bold paragraph near the top of the doc,
+    # a reasonable general stand-in for "the document title" since
+    # pdf2docx doesn't tag semantic headings.
+    for p in d.paragraphs[:8]:
+        text = p.text.strip()
+        if text and len(text) < 40 and any(r.bold for r in p.runs):
+            add_border(p, hex_color, position="top")
+            break
+
+    # 2) Grand-total highlight: the LAST "Total"-led line/row with a
+    # currency amount. Using the last match (not the first) matters --
+    # invoices commonly have an item-level subtotal "Total" row earlier
+    # and a separate grand-total "Total" row later; the later one is
+    # almost always the one meant to be visually highlighted. Checks
+    # paragraphs first (the common case after the repair pass above),
+    # falling back to table cells if no such paragraph is found.
+    last_para_match = None
+    for p in d.paragraphs:
+        text = p.text.strip()
+        if text.startswith("Total") and any(sym in text for sym in ("\u20b9", "$", "\u20ac")):
+            last_para_match = p
+    if last_para_match is not None:
+        set_para_shading(last_para_match, hex_color)
+    else:
+        last_row_match = None
+        for t in d.tables:
+            for row in t.rows:
+                texts = [c.text.strip() for c in row.cells]
+                if "Total" in texts and any(("\u20b9" in c or "$" in c) for c in texts):
+                    last_row_match = row
+        if last_row_match is not None:
+            for cell in last_row_match.cells:
+                if cell.text.strip() == "Total" or "\u20b9" in cell.text:
+                    set_cell_shading(cell, hex_color)
+                    for para in cell.paragraphs:
+                        for run in para.runs:
+                            run.bold = True
+
+    # 3) A second common rule line: restore an underline below any line
+    # containing "Payment Mode" (checking paragraphs first, falling back
+    # to table cells), which is a frequent invoice-template pattern for
+    # marking the end of a payment-summary block.
+    found = False
+    for p in d.paragraphs:
+        if "Payment Mode" in p.text and not found:
+            add_border(p, hex_color, position="bottom")
+            found = True
+    if not found:
+        for t in d.tables:
+            for row in t.rows:
+                for cell in row.cells:
+                    if "Payment Mode" in cell.text and not found:
+                        for para in cell.paragraphs:
+                            add_border(para, hex_color, position="bottom")
+                        found = True
+
+    d.save(docx_path)
 
 
 def _autofit_and_border_xlsx(input_path, working_copy_path):

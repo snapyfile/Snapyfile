@@ -15,24 +15,39 @@ type ModalProps = {
  */
 export function Modal({ open, onClose, title, description, children, labelledById }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Escape + scroll lock. Depends only on `open` so a changing `onClose`
+  // identity (e.g. a parent re-render on every keystroke) can't re-run it.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const first = panelRef.current?.querySelector<HTMLElement>(
-      "input, textarea, select, button:not([data-close])",
-    );
-    first?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, onClose]);
+  }, [open]);
+
+  // Autofocus exactly once per open session, never on subsequent re-renders.
+  const hasFocusedRef = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      hasFocusedRef.current = false;
+      return;
+    }
+    if (hasFocusedRef.current) return;
+    hasFocusedRef.current = true;
+    const first = panelRef.current?.querySelector<HTMLElement>(
+      "input, textarea, select, button:not([data-close])",
+    );
+    first?.focus();
+  }, [open]);
 
   if (!open) return null;
 

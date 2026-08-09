@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { Modal } from "./Modal";
 import { detectDevice, submitBugReport, type ValidationErrors } from "../lib/feedback-store";
 
@@ -12,7 +12,7 @@ export function BugReportDialog({ open, onClose }: { open: boolean; onClose: () 
   const [email, setEmail] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [screenshot, setScreenshot] = useState<string>("");
+  const [screenshot, setScreenshot] = useState<File | null>(null);
   const [device, setDevice] = useState("");
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [busy, setBusy] = useState(false);
@@ -22,29 +22,29 @@ export function BugReportDialog({ open, onClose }: { open: boolean; onClose: () 
     if (open && !device) setDevice(detectDevice());
   }, [open, device]);
 
-  function close() {
+  const close = useCallback(() => {
     onClose();
     setTimeout(() => {
       setName("");
       setEmail("");
       setTitle("");
       setDescription("");
-      setScreenshot("");
+      setScreenshot(null);
       setErrors({});
       setDone(false);
       setBusy(false);
     }, 250);
-  }
+  }, [onClose]);
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const result = submitBugReport({
+    const result = await submitBugReport({
       name,
       email,
       title,
       description,
-      screenshotName: screenshot,
+      screenshot,
       device,
     });
     setBusy(false);
@@ -102,7 +102,6 @@ export function BugReportDialog({ open, onClose }: { open: boolean; onClose: () 
                 id={`${titleId}-name`}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                maxLength={60}
                 placeholder="Your name"
                 aria-invalid={Boolean(errors["name"])}
                 className={fieldClass}
@@ -135,7 +134,6 @@ export function BugReportDialog({ open, onClose }: { open: boolean; onClose: () 
               id={`${titleId}-title`}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              maxLength={120}
               placeholder="Merge PDF fails on large files"
               aria-invalid={Boolean(errors["title"])}
               className={fieldClass}
@@ -151,7 +149,6 @@ export function BugReportDialog({ open, onClose }: { open: boolean; onClose: () 
               id={`${titleId}-desc`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              maxLength={2000}
               rows={4}
               placeholder="What did you do, what did you expect, and what happened instead?"
               aria-invalid={Boolean(errors["description"])}
@@ -168,12 +165,12 @@ export function BugReportDialog({ open, onClose }: { open: boolean; onClose: () 
               id={`${titleId}-shot`}
               type="file"
               accept="image/*"
-              onChange={(e) => setScreenshot(e.target.files?.[0]?.name ?? "")}
+              onChange={(e) => setScreenshot(e.target.files?.[0] ?? null)}
               className="w-full font-body-md text-body-md text-slate-gray file:mr-3 file:px-4 file:py-2.5 file:rounded-xl file:border-0 file:bg-light-gray file:text-navy file:font-semibold hover:file:bg-cool-gray/40 file:cursor-pointer"
             />
             {screenshot && (
               <p className="mt-1 font-label-sm text-label-sm text-slate-gray">
-                Attached: {screenshot}
+                Attached: {screenshot.name}
               </p>
             )}
           </div>
@@ -186,7 +183,6 @@ export function BugReportDialog({ open, onClose }: { open: boolean; onClose: () 
               id={`${titleId}-device`}
               value={device}
               onChange={(e) => setDevice(e.target.value)}
-              maxLength={200}
               placeholder="e.g. iPhone 14, Safari 17"
               aria-invalid={Boolean(errors["device"])}
               className={fieldClass}
