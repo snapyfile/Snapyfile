@@ -73,21 +73,29 @@ function requiredText(
 
 /** Public homepage read: only reviews an admin has approved. */
 export async function getReviews(limit = 8): Promise<Review[]> {
-  const { data, error } = await supabase
-    .from("reviews")
-    .select("id, name, rating, text, created_at")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(limit);
+  try {
+    const { data, error } = await supabase
+      .from("reviews")
+      .select("id, name, rating, text, created_at")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(limit);
 
-  if (error || !data) return [];
-  return data.map((r) => ({
-    id: r.id,
-    name: r.name,
-    rating: r.rating,
-    text: r.text ?? "",
-    createdAt: r.created_at,
-  }));
+    if (error || !data) return [];
+    return data.map((r) => ({
+      id: r.id,
+      name: r.name,
+      rating: r.rating,
+      text: r.text ?? "",
+      createdAt: r.created_at,
+    }));
+  } catch (err) {
+    // supabase client creation itself throws when env vars are missing/
+    // misconfigured — without this catch that throw would bubble up as an
+    // unhandled rejection and callers would never see a result.
+    if (isBrowser()) console.error("getReviews failed:", err);
+    return [];
+  }
 }
 
 export async function submitReview(input: {
@@ -105,24 +113,35 @@ export async function submitReview(input: {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   const createdAt = new Date().toISOString();
-  const { error } = await supabase.from("reviews").insert({
-    name: input.name.trim(),
-    rating: input.rating,
-    text: text || null,
-    status: "pending",
-  });
 
-  // Note: we deliberately don't chain .select() after this insert. A freshly
-  // inserted review has status "pending", and the "Anyone can read approved
-  // reviews" policy only allows reading rows with status "approved" — so
-  // asking PostgREST to return the inserted row (which requires a SELECT
-  // check under RLS, not just an INSERT check) would always fail RLS and
-  // surface as a spurious "couldn't save" error even though the insert
-  // itself succeeded. We don't need the row back for the UI, so we just
-  // check `error` and build the confirmation data from the input we already
-  // have.
-  if (error) {
-    if (isBrowser()) console.error("submitReview failed:", error);
+  try {
+    // Note: we deliberately don't chain .select() after this insert. A freshly
+    // inserted review has status "pending", and the "Anyone can read approved
+    // reviews" policy only allows reading rows with status "approved" — so
+    // asking PostgREST to return the inserted row (which requires a SELECT
+    // check under RLS, not just an INSERT check) would always fail RLS and
+    // surface as a spurious "couldn't save" error even though the insert
+    // itself succeeded. We don't need the row back for the UI, so we just
+    // check `error` and build the confirmation data from the input we already
+    // have.
+    const { error } = await supabase.from("reviews").insert({
+      name: input.name.trim(),
+      rating: input.rating,
+      text: text || null,
+      status: "pending",
+    });
+
+    if (error) {
+      if (isBrowser()) console.error("submitReview failed:", error);
+      return {
+        ok: false,
+        errors: { form: "We couldn't save your review right now. Please try again." },
+      };
+    }
+  } catch (err) {
+    // Catches client-creation/network failures, not just query errors —
+    // otherwise the submit button would spin forever and never resolve.
+    if (isBrowser()) console.error("submitReview failed:", err);
     return {
       ok: false,
       errors: { form: "We couldn't save your review right now. Please try again." },
@@ -159,15 +178,24 @@ export async function submitFeedback(input: {
 
   const tool = (input.tool ?? "").slice(0, 200);
   const createdAt = new Date().toISOString();
-  // No .select() after insert: the feedback table has no anon SELECT policy
-  // at all (only admins can read it), so asking for the row back would
-  // always fail RLS. Check `error` only.
-  const { error } = await supabase
-    .from("feedback")
-    .insert({ rating: input.rating, comment: comment || null, tool: tool || null });
 
-  if (error) {
-    if (isBrowser()) console.error("submitFeedback failed:", error);
+  try {
+    // No .select() after insert: the feedback table has no anon SELECT policy
+    // at all (only admins can read it), so asking for the row back would
+    // always fail RLS. Check `error` only.
+    const { error } = await supabase
+      .from("feedback")
+      .insert({ rating: input.rating, comment: comment || null, tool: tool || null });
+
+    if (error) {
+      if (isBrowser()) console.error("submitFeedback failed:", error);
+      return {
+        ok: false,
+        errors: { form: "We couldn't send your feedback right now. Please try again." },
+      };
+    }
+  } catch (err) {
+    if (isBrowser()) console.error("submitFeedback failed:", err);
     return {
       ok: false,
       errors: { form: "We couldn't send your feedback right now. Please try again." },
@@ -191,15 +219,20 @@ export async function submitFeedback(input: {
 async function uploadScreenshot(file: File): Promise<string | null> {
   const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
   const path = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
-  const { error } = await supabase.storage.from("bug-screenshots").upload(path, file, {
-    contentType: file.type || undefined,
-    upsert: false,
-  });
-  if (error) {
-    if (isBrowser()) console.error("Bug screenshot upload failed (report still saves without it):", error);
+  try {
+    const { error } = await supabase.storage.from("bug-screenshots").upload(path, file, {
+      contentType: file.type || undefined,
+      upsert: false,
+    });
+    if (error) {
+      if (isBrowser()) console.error("Bug screenshot upload failed (report still saves without it):", error);
+      return null;
+    }
+    return path;
+  } catch (err) {
+    if (isBrowser()) console.error("Bug screenshot upload failed (report still saves without it):", err);
     return null;
   }
-  return path;
 }
 
 export async function submitBugReport(input: {
@@ -227,21 +260,30 @@ export async function submitBugReport(input: {
   }
 
   const createdAt = new Date().toISOString();
-  // No .select() after insert: bug_reports has no anon SELECT policy (only
-  // admins can read it), so asking for the row back would always fail RLS.
-  // Check `error` only.
-  const { error } = await supabase.from("bug_reports").insert({
-    name: input.name.trim(),
-    email,
-    title: input.title.trim(),
-    description: input.description.trim(),
-    screenshot_url: screenshotUrl,
-    device: input.device.trim() || null,
-    status: "open",
-  });
 
-  if (error) {
-    if (isBrowser()) console.error("submitBugReport failed:", error);
+  try {
+    // No .select() after insert: bug_reports has no anon SELECT policy (only
+    // admins can read it), so asking for the row back would always fail RLS.
+    // Check `error` only.
+    const { error } = await supabase.from("bug_reports").insert({
+      name: input.name.trim(),
+      email,
+      title: input.title.trim(),
+      description: input.description.trim(),
+      screenshot_url: screenshotUrl,
+      device: input.device.trim() || null,
+      status: "open",
+    });
+
+    if (error) {
+      if (isBrowser()) console.error("submitBugReport failed:", error);
+      return {
+        ok: false,
+        errors: { form: "We couldn't send your report right now. Please try again." },
+      };
+    }
+  } catch (err) {
+    if (isBrowser()) console.error("submitBugReport failed:", err);
     return {
       ok: false,
       errors: { form: "We couldn't send your report right now. Please try again." },
@@ -279,21 +321,29 @@ export async function submitContactMessage(input: {
     errors["email"] = "Please enter a valid email address.";
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-  // No .select() after insert: contact_submissions has no anon SELECT policy
-  // (only admins can read it), so asking for the row back would always fail
-  // RLS. Check `error` only.
-  const { error } = await supabase
-    .from("contact_submissions")
-    .insert({ name: input.name.trim(), email, message: input.message.trim() });
+  try {
+    // No .select() after insert: contact_submissions has no anon SELECT policy
+    // (only admins can read it), so asking for the row back would always fail
+    // RLS. Check `error` only.
+    const { error } = await supabase
+      .from("contact_submissions")
+      .insert({ name: input.name.trim(), email, message: input.message.trim() });
 
-  if (error) {
-    if (isBrowser()) console.error("submitContactMessage failed:", error);
+    if (error) {
+      if (isBrowser()) console.error("submitContactMessage failed:", error);
+      return {
+        ok: false,
+        errors: { form: "We couldn't send your message right now. Please try again." },
+      };
+    }
+    return { ok: true, data: { id: crypto.randomUUID() } };
+  } catch (err) {
+    if (isBrowser()) console.error("submitContactMessage failed:", err);
     return {
       ok: false,
       errors: { form: "We couldn't send your message right now. Please try again." },
     };
   }
-  return { ok: true, data: { id: crypto.randomUUID() } };
 }
 
 /** Best-effort browser/device string used to prefill the bug report form. */

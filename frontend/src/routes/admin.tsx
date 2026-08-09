@@ -77,24 +77,39 @@ function AdminPage() {
   const [checking, setChecking] = useState(true);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [checkError, setCheckError] = useState("");
 
   const check = useCallback(async () => {
     setChecking(true);
-    const { data } = await supabase.auth.getUser();
-    const user = data.user ?? null;
-    setUserEmail(user?.email ?? null);
-    if (user) {
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      setIsAdmin(Boolean(roles));
-    } else {
+    setCheckError("");
+    try {
+      const { data } = await supabase.auth.getUser();
+      const user = data.user ?? null;
+      setUserEmail(user?.email ?? null);
+      if (user) {
+        const { data: roles } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .eq("role", "admin")
+          .maybeSingle();
+        setIsAdmin(Boolean(roles));
+      } else {
+        setIsAdmin(false);
+      }
+    } catch (err) {
+      // Without this catch, a Supabase client/config error (e.g. missing
+      // env vars) throws here and this function never reaches setChecking(false)
+      // below — the page is then stuck on "Checking access…" forever.
+      console.error("Admin access check failed:", err);
+      setUserEmail(null);
       setIsAdmin(false);
+      setCheckError(
+        "Couldn't reach the login service. Please refresh the page or try again shortly.",
+      );
+    } finally {
+      setChecking(false);
     }
-    setChecking(false);
   }, []);
 
   useEffect(() => {
@@ -105,7 +120,7 @@ function AdminPage() {
     return <Shell><p className="font-body-md text-body-md text-slate-gray">Checking access…</p></Shell>;
   }
 
-  if (!userEmail) return <SignIn onSignedIn={check} />;
+  if (!userEmail) return <SignIn onSignedIn={check} initialError={checkError} />;
 
   if (!isAdmin) {
     return (
@@ -143,23 +158,35 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function SignIn({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
+function SignIn({
+  onSignedIn,
+  initialError = "",
+}: {
+  onSignedIn: () => Promise<void>;
+  initialError?: string;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-    if (err) {
-      setError(err.message);
-      return;
+    try {
+      const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+      if (err) {
+        setError(err.message);
+        return;
+      }
+      setError("");
+      await onSignedIn();
+    } catch (err) {
+      console.error("Sign in failed:", err);
+      setError("Couldn't reach the login service. Please try again shortly.");
+    } finally {
+      setBusy(false);
     }
-    setError("");
-    await onSignedIn();
   }
 
   const field =
@@ -169,7 +196,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
     <Shell>
       <form
         onSubmit={onSubmit}
-        className="max-w-sm flex flex-col gap-4 bg-light-gray border border-cool-gray rounded-2xl p-6"
+        className="max-w-[24rem] flex flex-col gap-4 bg-light-gray border border-cool-gray rounded-2xl p-6"
       >
         <p className="font-label-md text-label-md text-slate-gray">Admin sign in</p>
         {error && (
@@ -213,20 +240,30 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
   const [bugs, setBugs] = useState<BugRow[]>([]);
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [c, r, f, b] = await Promise.all([
-      supabase.from("contact_submissions").select("*").order("created_at", { ascending: false }),
-      supabase.from("reviews").select("*").order("created_at", { ascending: false }),
-      supabase.from("feedback").select("*").order("created_at", { ascending: false }),
-      supabase.from("bug_reports").select("*").order("created_at", { ascending: false }),
-    ]);
-    setContact((c.data as ContactRow[]) ?? []);
-    setReviews((r.data as ReviewRow[]) ?? []);
-    setFeedback((f.data as FeedbackRow[]) ?? []);
-    setBugs((b.data as BugRow[]) ?? []);
-    setLoading(false);
+    setLoadError("");
+    try {
+      const [c, r, f, b] = await Promise.all([
+        supabase.from("contact_submissions").select("*").order("created_at", { ascending: false }),
+        supabase.from("reviews").select("*").order("created_at", { ascending: false }),
+        supabase.from("feedback").select("*").order("created_at", { ascending: false }),
+        supabase.from("bug_reports").select("*").order("created_at", { ascending: false }),
+      ]);
+      setContact((c.data as ContactRow[]) ?? []);
+      setReviews((r.data as ReviewRow[]) ?? []);
+      setFeedback((f.data as FeedbackRow[]) ?? []);
+      setBugs((b.data as BugRow[]) ?? []);
+    } catch (err) {
+      // Without this, a thrown error here leaves `loading` true forever and
+      // the dashboard shows "Loading…" indefinitely.
+      console.error("Admin dashboard load failed:", err);
+      setLoadError("Couldn't load dashboard data. Please try Refresh again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -234,18 +271,30 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
   }, [load]);
 
   async function setReviewStatus(id: string, status: "approved" | "rejected") {
-    await supabase.from("reviews").update({ status }).eq("id", id);
-    setReviews((rows) => rows.map((r) => (r.id === id ? { ...r, status } : r)));
+    try {
+      await supabase.from("reviews").update({ status }).eq("id", id);
+      setReviews((rows) => rows.map((r) => (r.id === id ? { ...r, status } : r)));
+    } catch (err) {
+      console.error("Failed to update review status:", err);
+    }
   }
 
   async function setBugStatus(id: string, status: "open" | "resolved") {
-    await supabase.from("bug_reports").update({ status }).eq("id", id);
-    setBugs((rows) => rows.map((r) => (r.id === id ? { ...r, status } : r)));
+    try {
+      await supabase.from("bug_reports").update({ status }).eq("id", id);
+      setBugs((rows) => rows.map((r) => (r.id === id ? { ...r, status } : r)));
+    } catch (err) {
+      console.error("Failed to update bug status:", err);
+    }
   }
 
   async function openScreenshot(path: string) {
-    const { data } = await supabase.storage.from("bug-screenshots").createSignedUrl(path, 300);
-    if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    try {
+      const { data } = await supabase.storage.from("bug-screenshots").createSignedUrl(path, 300);
+      if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      console.error("Failed to open screenshot:", err);
+    }
   }
 
   const shownReviews =
@@ -294,6 +343,12 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <p role="alert" className="font-label-sm text-label-sm text-error mb-4">
+          {loadError}
+        </p>
+      )}
 
       {loading ? (
         <p className="font-body-md text-body-md text-slate-gray">Loading…</p>

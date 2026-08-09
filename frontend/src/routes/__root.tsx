@@ -23,7 +23,7 @@ const POPULAR_404_TOOLS = [
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+      <div className="max-w-[28rem] text-center">
         <h1 className="text-7xl font-bold text-primary">404</h1>
         <h2 className="mt-4 text-headline-md text-on-surface">Page not found</h2>
         <p className="mt-2 text-body-md text-on-surface-variant">
@@ -69,7 +69,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+      <div className="max-w-[28rem] text-center">
         <h1 className="text-headline-md text-on-surface">This page didn't load</h1>
         <p className="mt-2 text-body-md text-on-surface-variant">
           Something went wrong on our end. You can try refreshing or head back home.
