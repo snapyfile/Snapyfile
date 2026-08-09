@@ -14,22 +14,21 @@ ENV DEBIAN_FRONTEND=noninteractive
 #    LibreOffice/pdf2docx during conversion.
 #  - fonts-crosextra-caladea: metric-compatible substitute for Cambria, Word's
 #    default heading font, for the same reason.
-#  - ttf-mscorefonts-installer: installs the actual Microsoft core fonts
-#    (Arial, Times New Roman, Georgia, Verdana, etc.) rather than
-#    metric-compatible look-alikes, for the closest possible match. Requires
-#    accepting Microsoft's EULA non-interactively (handled below) and needs
-#    the `contrib` apt component enabled on Debian-based images.
 #
 # Font substitution doesn't just change how text looks: because bold/italic
 # are frequently separate font *files* (e.g. "Calibri-Bold") rather than a
 # style flag, losing the correct font family can also silently drop true
 # bold/italic rendering, which is why this was showing up as broader
 # "formatting not preserved" rather than only a font mismatch.
-RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common \
-    && echo "deb http://deb.debian.org/debian bookworm contrib" >> /etc/apt/sources.list \
-    && apt-get update \
-    && echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | debconf-set-selections \
-    && apt-get install -y --no-install-recommends \
+#
+# Deliberately NOT using ttf-mscorefonts-installer here: unlike normal apt
+# packages, its post-install script fetches the actual Microsoft font files
+# from an external server at build time (Debian isn't allowed to redistribute
+# them directly), which fails in build environments that restrict outbound
+# network access during the build step -- exactly what happened on Render.
+# Carlito/Caladea plus Liberation cover the fonts that actually matter here
+# without that external dependency.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice-writer \
     libreoffice-calc \
     libreoffice-impress \
@@ -38,7 +37,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends software-proper
     fonts-liberation \
     fonts-crosextra-carlito \
     fonts-crosextra-caladea \
-    ttf-mscorefonts-installer \
     tesseract-ocr \
     tesseract-ocr-eng \
     && fc-cache -f \
