@@ -251,6 +251,87 @@ def _repair_pdf2docx_table_overreach(docx_path: str, source_pdf_path: str) -> No
         doc.save(docx_path)
 
 
+_HYPERLINK_RUN_PROP_ORDER = (
+    "w:rFonts", "w:b", "w:bCs", "w:i", "w:iCs",
+    "w:color", "w:sz", "w:szCs", "w:u",
+)
+
+
+def _fix_malformed_nested_hyperlinks(docx_path: str) -> None:
+    """pdf2docx auto-linkifies any text containing "@" as a mailto link --
+    correctly for a real email address, but also for false positives like
+    a "SGST@2.5%" label. In both cases it emits the link as
+    `<w:r><w:rPr>...</w:rPr><w:hyperlink>...</w:hyperlink></w:r>`: a
+    <w:hyperlink> nested *inside* a <w:r> run. That's invalid --
+    WordprocessingML only allows <w:hyperlink> as a direct child of the
+    paragraph (a sibling of runs), never inside one. Word and LibreOffice
+    both silently discard schema-invalid content when opening the file, so
+    every one of these mis-nested hyperlinks -- and the text inside it --
+    disappears on render. This is the actual cause of "missing" text like
+    an email address or a GST percentage label in the converted document;
+    it is not a missing-style or font issue.
+
+    Fix: hoist each nested <w:hyperlink> out to be a sibling of the run
+    that wrongly contains it (restoring valid structure), and copy the
+    wrapper run's font (family/size/bold/italic) onto the hyperlink's own
+    run so the now-visible text matches the surrounding body text instead
+    of falling back to the document's default (usually much larger) size.
+    Also ensures a "Hyperlink" character style exists, since pdf2docx
+    references one by name but never defines it -- without a definition
+    the link would render with default formatting (and, on some readers,
+    still fail to display) even after the structural fix.
+    """
+    import copy
+    import docx as docx_lib
+    from docx.enum.style import WD_STYLE_TYPE
+    from docx.shared import RGBColor
+
+    doc = docx_lib.Document(docx_path)
+    changed = False
+
+    for r in list(doc.element.body.iter(qn("w:r"))):
+        hyperlinks = [child for child in r if child.tag == qn("w:hyperlink")]
+        if not hyperlinks:
+            continue
+
+        wrapper_rpr = r.find(qn("w:rPr"))
+        donor_props = {}
+        if wrapper_rpr is not None:
+            for tag in _HYPERLINK_RUN_PROP_ORDER:
+                el = wrapper_rpr.find(qn(tag))
+                if el is not None:
+                    donor_props[tag] = el
+
+        insert_after = r
+        for hl in hyperlinks:
+            r.remove(hl)
+            for inner_r in hl.findall(qn("w:r")):
+                inner_rpr = inner_r.find(qn("w:rPr"))
+                if inner_rpr is None:
+                    inner_rpr = inner_r.makeelement(qn("w:rPr"), {})
+                    inner_r.insert(0, inner_rpr)
+                existing_tags = {c.tag for c in inner_rpr}
+                # keep schema order (rStyle already first if present); only
+                # fill in properties the hyperlink run doesn't already set
+                for tag in _HYPERLINK_RUN_PROP_ORDER:
+                    if tag in donor_props and qn(tag) not in existing_tags:
+                        inner_rpr.append(copy.deepcopy(donor_props[tag]))
+            insert_after.addnext(hl)
+            insert_after = hl
+        changed = True
+
+    style_names = {s.name for s in doc.styles}
+    if "Hyperlink" not in style_names:
+        style = doc.styles.add_style("Hyperlink", WD_STYLE_TYPE.CHARACTER)
+        style.base_style = doc.styles["Default Paragraph Font"]
+        style.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+        style.font.underline = True
+        changed = True
+
+    if changed:
+        doc.save(docx_path)
+
+
 def pdf_to_word(input_path: str, output_path: str) -> str:
     from pdf2docx import Converter
 
@@ -259,6 +340,16 @@ def pdf_to_word(input_path: str, output_path: str) -> str:
         cv.convert(output_path)
     finally:
         cv.close()
+
+    try:
+        # Run before the other repairs: they match/format content by its
+        # (now-corrected) text, and hyperlinked text was previously
+        # invisible/unreachable inside the malformed structure.
+        _fix_malformed_nested_hyperlinks(output_path)
+    except Exception:
+        # Same safety principle as the repairs below -- never let a
+        # best-effort fix take down an otherwise-successful conversion.
+        pass
 
     try:
         _repair_pdf2docx_table_overreach(output_path, input_path)
