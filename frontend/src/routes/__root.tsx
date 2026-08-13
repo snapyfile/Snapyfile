@@ -23,7 +23,7 @@ const POPULAR_404_TOOLS = [
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+      <div className="max-w-[28rem] text-center">
         <h1 className="text-7xl font-bold text-primary">404</h1>
         <h2 className="mt-4 text-headline-md text-on-surface">Page not found</h2>
         <p className="mt-2 text-body-md text-on-surface-variant">
@@ -69,7 +69,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
+      <div className="max-w-[28rem] text-center">
         <h1 className="text-headline-md text-on-surface">This page didn't load</h1>
         <p className="mt-2 text-body-md text-on-surface-variant">
           Something went wrong on our end. You can try refreshing or head back home.
@@ -132,7 +132,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_back,arrow_downward,arrow_forward,arrow_right,arrow_upward,article,auto_awesome,bolt,branding_watermark,bug_report,build,call_merge,check_circle,close,cloud_done,co_present,code,compress,content_cut,crop,delete_sweep,description,document_scanner,download,draft,drag_indicator,edit_note,encrypted,error,expand_more,file_copy,forum,grid_view,hd,history_toggle_off,image,lock,lock_open,mail,menu,photo_library,picture_as_pdf,pin,privacy_tip,qr_code_2,rate_review,reorder,schedule,search,security,send,sentiment_very_satisfied,shield,slideshow,star,sync_alt,table_chart,translate,verified_user,visibility_off,workspace_premium&display=block",
+        href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_back,arrow_downward,arrow_forward,arrow_right,arrow_upward,article,auto_awesome,bolt,branding_watermark,bug_report,build,call_merge,check_circle,close,cloud_done,co_present,code,compress,content_cut,crop,delete_sweep,description,document_scanner,download,draft,drag_indicator,edit_note,encrypted,error,error_outline,expand_more,file_copy,forum,grid_view,hd,history_toggle_off,image,lock,lock_open,mail,menu,photo_library,picture_as_pdf,pin,privacy_tip,qr_code_2,rate_review,reorder,schedule,search,security,send,sentiment_very_satisfied,shield,slideshow,smartphone,star,sync_alt,table_chart,translate,verified_user,visibility_off,workspace_premium&display=block",
       },
     ],
     scripts: [

@@ -4,16 +4,15 @@ import { LegalPage } from "../components/LegalPage";
 export const Route = createFileRoute("/_site/terms-and-conditions")({
   head: () => ({
     meta: [
-      { title: "Terms & Conditions | SnapyFile" },
+      { title: "Terms and Conditions | SnapyFile" },
       {
         name: "description",
-        content:
-          "The terms that govern your use of SnapyFile's free, browser-based PDF tools.",
+        content: "The terms that govern your use of SnapyFile's free PDF and image tools.",
       },
-      { property: "og:title", content: "Terms & Conditions | SnapyFile" },
+      { property: "og:title", content: "Terms and Conditions | SnapyFile" },
       {
         property: "og:description",
-        content: "Terms of use for SnapyFile.",
+        content: "The terms that govern your use of SnapyFile.",
       },
     ],
   }),
@@ -24,219 +23,279 @@ function TermsPage() {
   return (
     <LegalPage
       title="Terms and Conditions"
-      lastUpdated="July 14, 2026"
+      lastUpdated="August 7, 2026"
       intro={
         <>
-          Please read these Terms and Conditions ("Terms") carefully before using{" "}
-          <strong>SnapyFile</strong> (the "Service"), operated at snapyfile.com ("we," "us," or
-          "our"). By accessing or using the Service, you agree to be bound by these Terms. If
-          you do not agree, please do not use the Service.
+          SnapyFile ("we," "us," or "our"). Please read these Terms and Conditions ("Terms")
+          carefully before using SnapyFile (the "Service"). By accessing or using the Service, you
+          agree to be bound by these Terms. If you do not agree, do not use the Service.
         </>
       }
       sections={[
         {
-          id: "description",
-          heading: "1. Description of Service",
-          body: (
-            <>
-              <p>
-                SnapyFile provides free, web-based tools for working with PDF files, including
-                but not limited to merging, splitting, rotating, compressing, watermarking,
-                password protection, format conversion, and metadata editing ("Tools"). Most
-                Tools process files directly in your browser; some may involve temporary
-                server-side processing, as indicated on the relevant tool page.
-              </p>
-              <p>We may add, modify, or remove Tools and features at any time without prior notice.</p>
-            </>
-          ),
-        },
-        {
-          id: "no-account",
-          heading: "2. No Account Required",
+          id: "acceptance",
+          heading: "1. Acceptance of Terms",
           body: (
             <p>
-              SnapyFile does not require you to create an account to use the Tools. As a result,
-              we do not maintain user profiles, saved histories, or login credentials.
+              By using SnapyFile, you confirm that you are able to form a binding contract, that
+              you accept these Terms, and that you agree to comply with them. These Terms,
+              together with our Privacy Policy, govern your use of the Service.
             </p>
           ),
         },
         {
-          id: "acceptable-use",
-          heading: "3. Acceptable Use",
+          id: "description",
+          heading: "2. Description of Service",
+          body: (
+            <p>
+              SnapyFile provides free, browser accessible tools for converting, merging,
+              compressing, editing, and otherwise manipulating PDF and image files, including
+              tools that use third party AI processing (Chat with PDF, Translate PDF). The
+              Service does not require account registration. We may add, modify, or remove tools
+              and features at any time.
+            </p>
+          ),
+        },
+        {
+          id: "eligibility",
+          heading: "3. Eligibility",
+          body: (
+            <p>
+              You must be at least 13 years old (or the minimum age of digital consent in your
+              jurisdiction) to use the Service. If you are under the age of majority in your
+              jurisdiction, you may only use the Service with the involvement of a parent or legal
+              guardian.
+            </p>
+          ),
+        },
+        {
+          id: "how-it-works",
+          heading: "4. How the Service Works",
+          body: (
+            <p>
+              When you use a SnapyFile tool, your file is uploaded to our server for the time
+              needed to complete the specific operation you request, then it is automatically and
+              permanently deleted, typically within seconds. We do not use a database to store
+              your files. For the Chat with PDF and Translate PDF tools specifically, the text
+              content of your document is sent to a third party AI provider (Google's Gemini API)
+              to generate the requested response. Full details are in our Privacy Policy, which
+              forms part of these Terms.
+            </p>
+          ),
+        },
+        {
+          id: "responsibilities",
+          heading: "5. Your Responsibilities",
           body: (
             <>
-              <p>
-                You agree to use SnapyFile only for lawful purposes. You agree <strong>not</strong>{" "}
-                to use the Service to:
-              </p>
+              <p>You agree that you will:</p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>Upload, process, or distribute files that are illegal, infringing, defamatory, obscene, or that you do not have the right to use</li>
-                <li>Attempt to reverse-engineer, decompile, or disassemble any part of the Service</li>
-                <li>Interfere with or disrupt the Service, its servers, or networks (including via malware, excessive automated requests, or denial-of-service attempts)</li>
-                <li>Use automated scripts or bots to scrape, bulk-process, or abuse the Service in a way that degrades performance for other users</li>
-                <li>Violate any applicable local, state, national, or international law</li>
+                <li>Only upload files that you own or have the legal right to upload, process, and distribute</li>
+                <li>
+                  Not use the Service to process, generate, or distribute any content that is
+                  illegal, infringing, defamatory, obscene, or that violates the rights of any
+                  third party
+                </li>
+                <li>Not upload files containing malware, viruses, or other harmful code</li>
+                <li>
+                  Not attempt to interfere with, disrupt, reverse engineer, or gain unauthorized
+                  access to the Service, its servers, or its underlying infrastructure
+                </li>
+                <li>
+                  Not use automated means (bots, scrapers, excessive parallel requests) to access
+                  the Service in a way that degrades it for other users
+                </li>
+                <li>
+                  Not use the Service for any unlawful purpose or in violation of any applicable
+                  local, national, or international law
+                </li>
               </ul>
               <p>
-                We reserve the right to restrict or block access to the Service for anyone who
-                violates these Terms.
+                We reserve the right to restrict, suspend, or terminate access for any user who
+                violates these Terms, at our sole discretion and without prior notice.
               </p>
             </>
           ),
         },
         {
-          id: "your-content",
-          heading: "4. Your Content and Files",
+          id: "license",
+          heading: "6. Limited License to Process Your Files",
           body: (
-            <ul className="list-disc pl-6 space-y-2">
-              <li><strong>You retain full ownership</strong> of any files you process using SnapyFile.</li>
-              <li>For client-side Tools, your files are processed locally in your browser and are not transmitted to or stored on our servers.</li>
-              <li>For any Tool that requires temporary server-side processing, files are automatically deleted after processing, as described in our Privacy Policy.</li>
-              <li>
-                You are solely responsible for ensuring you have the legal right to upload and
-                process any file you submit to the Service, and for maintaining your own
-                backups. <strong>We are not responsible for any loss, corruption, or unauthorized
-                disclosure of files you process using the Service.</strong>
-              </li>
-            </ul>
+            <p>
+              You retain all ownership rights in the files you upload. By uploading a file, you
+              grant us a limited, temporary license, not exclusive, solely to process that file
+              for the sole purpose of performing the specific operation you requested, for the
+              brief duration necessary to do so. This license terminates automatically once the
+              file is deleted from our server. We claim no ownership interest in your files or
+              their content at any time.
+            </p>
+          ),
+        },
+        {
+          id: "ai-disclaimer",
+          heading: "7. Third Party AI Tools, Additional Disclaimer",
+          body: (
+            <p>
+              Chat with PDF and Translate PDF rely on a third party AI service (Google's Gemini
+              API) to generate responses. AI generated output may be inaccurate, incomplete, or
+              unsuitable for your intended purpose. You are solely responsible for independently
+              verifying any AI generated answer, summary, or translation before relying on it,
+              particularly for legal, medical, financial, academic, or other consequential
+              purposes. We do not guarantee the accuracy, completeness, or reliability of any AI
+              generated content and are not liable for decisions made in reliance on it.
+            </p>
           ),
         },
         {
           id: "ip",
-          heading: "5. Intellectual Property",
+          heading: "8. Intellectual Property",
           body: (
             <p>
-              The Service, including its design, logo, branding, code, and content (excluding
-              your files), is owned by SnapyFile and protected by applicable intellectual
-              property laws. You may not copy, modify, distribute, or create derivative works
-              based on the Service without our prior written consent.
+              The SnapyFile name, logo, website design, and underlying software (excluding your
+              uploaded files and any open source components used under their own licenses) are
+              our property and are protected by applicable intellectual property laws. You may
+              not copy, modify, distribute, sell, or lease any part of the Service, or reverse
+              engineer or attempt to extract the source code of the Service, except as permitted
+              by law or with our prior written consent.
             </p>
           ),
         },
         {
-          id: "advertising",
-          heading: "6. Advertising and Third-Party Links",
-          body: (
-            <p>
-              The Service is supported by advertising, including through Google AdSense and
-              potentially other advertising partners. The Service may also contain links to
-              third-party websites or services. We are not responsible for the content, accuracy,
-              or practices of any third-party sites or advertisers, and their inclusion does not
-              imply endorsement.
-            </p>
-          ),
-        },
-        {
-          id: "disclaimer",
-          heading: "7. Disclaimer of Warranties",
+          id: "warranties",
+          heading: "9. Disclaimer of Warranties",
           body: (
             <>
               <p>
-                THE SERVICE IS PROVIDED <strong>"AS IS"</strong> AND <strong>"AS AVAILABLE,"</strong>{" "}
-                WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT
-                LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
-                PURPOSE, NON-INFRINGEMENT, OR THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE,
-                OR SECURE.
+                THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY
+                KIND, WHETHER EXPRESS OR IMPLIED, including, to the fullest extent permitted by
+                applicable law, implied warranties of merchantability, fitness for a particular
+                purpose, non infringement, accuracy, and uninterrupted or error free operation. We
+                do not warrant that:
               </p>
-              <p>We do not guarantee that:</p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>Any Tool will produce a specific result or be suitable for your specific purpose</li>
-                <li>The Service will be available at all times without interruption</li>
-                <li>Files processed will always retain 100% of their original formatting, quality, or integrity</li>
+                <li>The Service will be uninterrupted, timely, secure, or error free</li>
+                <li>
+                  Any file conversion, compression, or edit will be free of errors, formatting
+                  loss, or quality degradation
+                </li>
+                <li>Any AI generated output will be accurate or reliable</li>
+                <li>Defects will be corrected</li>
               </ul>
+              <p>You use the Service at your own risk.</p>
             </>
           ),
         },
         {
           id: "liability",
-          heading: "8. Limitation of Liability",
+          heading: "10. Limitation of Liability",
           body: (
             <>
               <p>
-                TO THE FULLEST EXTENT PERMITTED BY LAW, SNAPYFILE AND ITS OPERATORS, EMPLOYEES,
-                AND AFFILIATES SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
-                CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF DATA, PROFITS, OR BUSINESS
-                OPPORTUNITIES, ARISING OUT OF OR RELATED TO YOUR USE OF (OR INABILITY TO USE) THE
-                SERVICE, EVEN IF WE HAVE BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+                TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, SnapyFile and its founders,
+                employees, and affiliates shall not be liable for any indirect, incidental,
+                special, consequential, exemplary, or punitive damages, or for any loss of data,
+                profits, revenue, business opportunity, or goodwill, arising out of or related to
+                your use of, or inability to use, the Service, even if we have been advised of the
+                possibility of such damages.
               </p>
               <p>
-                Our total liability for any claim arising from your use of the Service shall not
-                exceed the amount you paid us in the past 12 months (which is $0 for a free
-                service).
+                To the maximum extent permitted by applicable law, our total aggregate liability
+                for any claim arising out of or relating to these Terms or the Service shall not
+                exceed the greater of (a) the amount you paid us to use the Service in the twelve
+                (12) months preceding the claim (which, for a free service, is zero), or (b) fifty
+                US dollars (USD $50).
               </p>
               <p>
-                Some jurisdictions do not allow certain limitations of liability, so some of the
-                above limitations may not apply to you.
+                Some jurisdictions do not allow the exclusion or limitation of certain damages or
+                warranties, so some of the above limitations may not apply to you to the extent
+                prohibited by applicable law.
               </p>
             </>
           ),
         },
         {
           id: "indemnification",
-          heading: "9. Indemnification",
+          heading: "11. Indemnification",
           body: (
             <p>
-              You agree to indemnify and hold harmless SnapyFile and its operators from any
-              claims, damages, losses, or expenses (including reasonable legal fees) arising from
-              your use of the Service, your violation of these Terms, or your violation of any
-              rights of a third party.
+              You agree to indemnify, defend, and hold harmless SnapyFile, its founders,
+              employees, and affiliates from and against any claims, liabilities, damages,
+              losses, and expenses (including reasonable legal fees) arising out of or in any way
+              connected with: (a) your uploaded files or content, (b) your violation of these
+              Terms, or (c) your violation of any rights of a third party.
             </p>
           ),
         },
         {
           id: "availability",
-          heading: "10. Service Availability and Modifications",
+          heading: "12. Service Availability and Modifications",
           body: (
             <p>
-              We may modify, suspend, or discontinue the Service (or any part of it), temporarily
-              or permanently, at any time without notice or liability. We are not liable to you
-              or any third party for any such modification, suspension, or discontinuation.
+              We reserve the right, at any time and without prior notice or liability, to modify,
+              suspend, or discontinue the Service (or any part of it), including individual tools,
+              temporarily or permanently. We are not liable to you or any third party for any
+              modification, suspension, or discontinuation of the Service.
+            </p>
+          ),
+        },
+        {
+          id: "termination",
+          heading: "13. Termination",
+          body: (
+            <p>
+              We may restrict, suspend, or terminate your access to the Service at any time,
+              without notice, for conduct that we believe violates these Terms, is harmful to
+              other users, us, or third parties, or for any other reason at our sole discretion.
+              Sections of these Terms that by their nature should survive termination (including
+              Sections 8 through 11) will survive.
             </p>
           ),
         },
         {
           id: "governing-law",
-          heading: "11. Governing Law",
+          heading: "14. Governing Law",
           body: (
             <p>
               These Terms shall be governed by and construed in accordance with the laws of
-              India, without regard to its conflict of law principles. Any disputes arising
-              under these Terms shall be subject to the exclusive jurisdiction of the courts
-              located in India.
-            </p>
-          ),
-        },
-        {
-          id: "changes",
-          heading: "12. Changes to These Terms",
-          body: (
-            <p>
-              We may update these Terms from time to time. Updated versions will be posted on
-              this page with a revised "Last updated" date. Your continued use of the Service
-              after changes are posted constitutes your acceptance of the revised Terms.
+              India, without regard to its conflict of law principles.
             </p>
           ),
         },
         {
           id: "severability",
-          heading: "13. Severability",
+          heading: "15. Severability",
           body: (
             <p>
-              If any provision of these Terms is found to be unenforceable or invalid, that
-              provision will be limited or eliminated to the minimum extent necessary, and the
-              remaining provisions will remain in full force and effect.
+              If any provision of these Terms is found to be unenforceable or invalid under
+              applicable law, that provision will be limited or eliminated to the minimum extent
+              necessary so that the remaining Terms will otherwise remain in full force and
+              effect.
+            </p>
+          ),
+        },
+        {
+          id: "changes",
+          heading: "16. Changes to These Terms",
+          body: (
+            <p>
+              We may update these Terms from time to time. Material changes will be reflected by
+              an updated "Last Updated" date at the top of this page. Your continued use of the
+              Service after changes take effect constitutes your acceptance of the revised Terms.
             </p>
           ),
         },
         {
           id: "contact",
-          heading: "14. Contact Us",
+          heading: "17. Contact Information",
           body: (
             <p>
-              If you have any questions about these Terms, please contact us at{" "}
+              Questions about these Terms should be directed to:{" "}
               <a href="mailto:snapyfile@gmail.com" className="text-coral hover:underline">
                 snapyfile@gmail.com
               </a>
               .
+              <br />
+              Business: SnapyFile
             </p>
           ),
         },

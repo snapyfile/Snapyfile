@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { submitContactMessage } from "../lib/feedback-store";
 
 export const Route = createFileRoute("/_site/contact")({
   head: () => ({
@@ -22,12 +23,28 @@ export const Route = createFileRoute("/_site/contact")({
 
 function ContactPage() {
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setBusy(true);
+    const result = await submitContactMessage({ name, email, message });
+    setBusy(false);
+    if (!result.ok) {
+      setError(
+        result.errors["form"] ??
+          result.errors["name"] ??
+          result.errors["email"] ??
+          result.errors["message"] ??
+          "Something went wrong.",
+      );
+      return;
+    }
+    setError("");
     setSent(true);
     setName("");
     setEmail("");
@@ -62,6 +79,14 @@ function ContactPage() {
               <span className="font-body-md text-body-md">
                 Thanks, your message has been sent. We'll get back to you shortly.
               </span>
+            </div>
+          )}
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 font-body-md text-body-md"
+            >
+              {error}
             </div>
           )}
           <form onSubmit={onSubmit} className="flex flex-col gap-7">
@@ -115,9 +140,10 @@ function ContactPage() {
             </div>
             <button
               type="submit"
-              className="w-full h-14 bg-coral hover:bg-coral-hover text-white font-label-md text-label-md font-semibold rounded-xl shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
+              disabled={busy}
+              className="w-full h-14 bg-coral hover:bg-coral-hover disabled:opacity-60 text-white font-label-md text-label-md font-semibold rounded-xl shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
             >
-              <span>Send message</span>
+              <span>{busy ? "Sending…" : "Send message"}</span>
               <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
                 send
               </span>

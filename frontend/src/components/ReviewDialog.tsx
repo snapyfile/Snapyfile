@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { Modal } from "./Modal";
 import { StarRating } from "./StarRating";
 import { submitReview, type ValidationErrors } from "../lib/feedback-store";
@@ -16,24 +16,22 @@ export function ReviewDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  function reset() {
-    setName("");
-    setRating(0);
-    setText("");
-    setErrors({});
-    setDone(false);
-    setBusy(false);
-  }
-
-  function close() {
+  const close = useCallback(() => {
     onClose();
-    setTimeout(reset, 250);
-  }
+    setTimeout(() => {
+      setName("");
+      setRating(0);
+      setText("");
+      setErrors({});
+      setDone(false);
+      setBusy(false);
+    }, 250);
+  }, [onClose]);
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    const result = submitReview({ name, rating, text });
+    const result = await submitReview({ name, rating, text });
     setBusy(false);
     if (!result.ok) {
       setErrors(result.errors);
@@ -62,7 +60,7 @@ export function ReviewDialog({ open, onClose }: { open: boolean; onClose: () => 
           </span>
           <p className="font-headline-md text-headline-md text-navy font-bold">Thank you!</p>
           <p className="font-body-md text-body-md text-slate-gray">
-            Your review has been added.
+            Your review has been submitted for approval.
           </p>
         </div>
       ) : (
@@ -80,7 +78,6 @@ export function ReviewDialog({ open, onClose }: { open: boolean; onClose: () => 
               id={`${titleId}-name`}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              maxLength={60}
               placeholder="Your name"
               aria-invalid={Boolean(errors["name"])}
               className={fieldClass}
@@ -104,26 +101,22 @@ export function ReviewDialog({ open, onClose }: { open: boolean; onClose: () => 
 
           <div>
             <label htmlFor={`${titleId}-text`} className={labelClass}>
-              Review
+              Review <span className="text-slate-gray font-normal">(optional)</span>
             </label>
             <textarea
               id={`${titleId}-text`}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              maxLength={600}
               rows={4}
               placeholder="What did you use SnapyFile for, and how did it go?"
               aria-invalid={Boolean(errors["text"])}
               className="w-full p-4 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 transition-all duration-200 outline-none font-body-md text-body-md resize-none"
             />
-            <div className="flex justify-between items-start gap-2 mt-1">
-              <span role="alert" className="font-label-sm text-label-sm text-error">
-                {errors["text"] ?? ""}
-              </span>
-              <span className="font-label-sm text-label-sm text-slate-gray shrink-0">
-                {text.length}/600
-              </span>
-            </div>
+            {errors["text"] && (
+              <p role="alert" className="mt-1 font-label-sm text-label-sm text-error">
+                {errors["text"]}
+              </p>
+            )}
           </div>
 
           <button

@@ -34,10 +34,15 @@ export function DownloadFeedbackPrompt() {
 
   const close = useCallback(() => setOpen(false), []);
 
-  function send(value: number) {
-    const result = submitFeedback({ rating: value, comment, tool });
+  async function send(value: number) {
+    const result = await submitFeedback({ rating: value, comment, tool });
     if (!result.ok) {
-      setError(result.errors["rating"] ?? result.errors["comment"] ?? "Something went wrong.");
+      setError(
+        result.errors["rating"] ??
+          result.errors["comment"] ??
+          result.errors["form"] ??
+          "Something went wrong.",
+      );
       return;
     }
     setError("");
@@ -83,7 +88,6 @@ export function DownloadFeedbackPrompt() {
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            maxLength={500}
             rows={3}
             placeholder="Anything we could do better? (optional)"
             aria-label="Optional feedback comment"

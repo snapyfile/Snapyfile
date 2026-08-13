@@ -1,5 +1,6 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { BLOG_POSTS, formatPostDate, getPost, type BlogPost } from "../content/blog";
+import { blogHead, getRelatedPosts } from "../lib/blog-seo";
 
 export const Route = createFileRoute("/_site/blog/$slug")({
   loader: ({ params }) => {
@@ -13,18 +14,7 @@ export const Route = createFileRoute("/_site/blog/$slug")({
         meta: [{ title: "Post not found | SnapyFile Blog" }, { name: "robots", content: "noindex" }],
       };
     }
-    const { post } = loaderData;
-    return {
-      meta: [
-        { title: `${post.title} | SnapyFile Blog` },
-        { name: "description", content: post.description },
-        { property: "og:type", content: "article" },
-        { property: "og:title", content: post.title },
-        { property: "og:description", content: post.description },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-      links: [{ rel: "canonical", href: `/blog/${post.slug}` }],
-    };
+    return blogHead(loaderData.post);
   },
   notFoundComponent: PostNotFound,
   component: BlogPostPage,
@@ -47,9 +37,34 @@ function PostNotFound() {
   );
 }
 
+/** Renders paragraph text, turning {{tool:slug|Label}} markers into real
+ * internal links to the tool page instead of plain-text tool mentions. */
+function ParagraphText({ text }: { text: string }) {
+  const parts = text.split(/(\{\{tool:[a-z0-9-]+\|[^}]+\}\})/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const match = part.match(/^\{\{tool:([a-z0-9-]+)\|([^}]+)\}\}$/);
+        if (!match) return <span key={i}>{part}</span>;
+        const [, slug, label] = match;
+        return (
+          <Link
+            key={i}
+            to="/tools/$slug"
+            params={{ slug }}
+            className="text-coral font-semibold hover:text-coral-hover underline underline-offset-2"
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
 function BlogPostPage() {
   const { post } = Route.useLoaderData() as { post: BlogPost };
-  const more = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const more = getRelatedPosts(BLOG_POSTS, post, 3);
 
   return (
     <article className="max-w-3xl mx-auto w-full px-margin-mobile md:px-margin-desktop py-lg">
@@ -87,19 +102,50 @@ function BlogPostPage() {
             )}
             {section.paragraphs.map((p, j) => (
               <p key={j} className="font-body-md text-body-md text-slate-gray leading-relaxed mb-3">
-                {p}
+                <ParagraphText text={p} />
               </p>
             ))}
             {section.bullets && (
               <ul className="list-disc pl-6 space-y-1.5 font-body-md text-body-md text-slate-gray">
                 {section.bullets.map((b, j) => (
-                  <li key={j}>{b}</li>
+                  <li key={j}>
+                    <ParagraphText text={b} />
+                  </li>
                 ))}
               </ul>
             )}
           </section>
         ))}
       </div>
+
+      {post.primaryTool && (
+        <div className="mt-xl bg-navy rounded-xl p-lg text-center">
+          <p className="font-body-md text-body-md text-white/80 mb-3">Ready to try it yourself?</p>
+          <Link
+            to="/tools/$slug"
+            params={{ slug: post.primaryTool.slug }}
+            className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-6 py-3 rounded-full font-label-md text-label-md font-semibold transition-all"
+          >
+            {post.primaryTool.label}
+          </Link>
+        </div>
+      )}
+
+      {post.faqs && post.faqs.length > 0 && (
+        <div className="mt-xl pt-lg border-t border-cool-gray">
+          <h2 className="font-headline-md text-headline-md text-navy mb-md">
+            Frequently asked questions
+          </h2>
+          <div className="space-y-md">
+            {post.faqs.map((f, i) => (
+              <div key={i}>
+                <h3 className="font-label-md text-label-md font-semibold text-navy mb-1">{f.q}</h3>
+                <p className="font-body-md text-body-md text-slate-gray leading-relaxed">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mt-xl pt-lg border-t border-cool-gray">
         <h2 className="font-headline-md text-headline-md text-navy mb-md">Keep reading</h2>
