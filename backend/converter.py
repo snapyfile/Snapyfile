@@ -269,7 +269,7 @@ def pdf_to_word(input_path: str, output_path: str) -> str:
         pass
 
     try:
-        _restore_dropped_visual_elements(input_path, output_path)
+        _restore_precise_pdf_formatting(input_path, output_path)
     except Exception:
         # Same safety principle: a failed cosmetic restore should never
         # break or degrade an otherwise-successful conversion.
@@ -278,123 +278,200 @@ def pdf_to_word(input_path: str, output_path: str) -> str:
     return output_path
 
 
-def _restore_dropped_visual_elements(pdf_path: str, docx_path: str) -> None:
-    """pdf2docx frequently drops two things on invoice/form style PDFs:
-    thin filled 'rule line' rectangles used as underlines or dividers, and
-    solid background fills on highlighted rows (e.g. a 'Total' bar). This
-    restores them using the source PDF's own color, matched by content
-    rather than raw coordinates, since pdf2docx's own table restructuring
-    (and the repair pass above) makes coordinate mapping from the original
-    PDF unreliable. Checks both plain paragraphs and table cells, since
-    _repair_pdf2docx_table_overreach may have converted a former table row
-    into a plain paragraph. This is a heuristic best-effort pass, not a
-    guaranteed fix for every possible PDF layout."""
-    import pdfplumber
+# -- Font-name normalization for the precise formatting restore below -----
+# PDF embedded font names are things like "ABCDEF+TimesNewRomanPS-BoldMT" or
+# "TrebuchetMS"; this maps the underlying family to the closest real Word
+# font name so text keeps a similar look instead of silently collapsing to
+# whatever pdf2docx defaulted to (usually Times New Roman for everything).
+_PDF_FONT_FAMILY_MAP = {
+    "timesnewroman": "Times New Roman",
+    "arial": "Arial",
+    "trebuchetms": "Trebuchet MS",
+    "calibri": "Calibri",
+    "verdana": "Verdana",
+    "georgia": "Georgia",
+    "couriernew": "Courier New",
+    "tahoma": "Tahoma",
+    "helvetica": "Helvetica",
+    "cambria": "Cambria",
+    "candara": "Candara",
+    "segoeui": "Segoe UI",
+    "microsoftsansserif": "Microsoft Sans Serif",
+    "comicsansms": "Comic Sans MS",
+    "impact": "Impact",
+    "palatinolinotype": "Palatino Linotype",
+    "bookantiqua": "Book Antiqua",
+    "garamond": "Garamond",
+}
+
+
+def _map_pdf_font_to_word_font(pdf_font_name: str) -> str:
+    name = re.sub(r"^[A-Z]{6}\+", "", pdf_font_name or "")  # drop subset prefix
+    family = re.split(r"[-,]", name)[0]  # drop "-BoldMT" / "-Italic" style suffixes
+    key = re.sub(r"(bold|italic|oblique|regular|mt|ps)", "", family, flags=re.I)
+    key = re.sub(r"[^a-zA-Z]", "", key).lower()
+    return _PDF_FONT_FAMILY_MAP.get(key, family or "Calibri")
+
+
+def _restore_precise_pdf_formatting(pdf_path: str, docx_path: str) -> None:
+    """pdf2docx reliably gets running text right but loses three things on
+    real-world PDFs: it collapses most fonts down to one default, it never
+    marks text as underlined, and it drops solid background fills used for
+    highlighted rows (e.g. a 'Total' bar). Rather than pattern-matching
+    specific English label text, this reads the *actual* per-line font and
+    the *actual* vector rule-lines/fills straight from the source PDF via
+    PyMuPDF, then matches each PDF line to its corresponding paragraph (or
+    table cell, since _repair_pdf2docx_table_overreach may have turned a
+    table row back into a plain paragraph) by normalized text content, so
+    it generalizes to any PDF layout rather than just this one template.
+    Best-effort: any line pdf2docx restructured too heavily to match by
+    text is simply left with pdf2docx's own formatting."""
+    import fitz
     import docx as docx_lib
-    from collections import Counter
+    from collections import Counter, defaultdict
 
-    with pdfplumber.open(pdf_path) as pdf:
-        colors = []
-        for page in pdf.pages:
-            for r in page.rects:
-                c = r.get("non_stroking_color")
-                if r.get("fill") and isinstance(c, (tuple, list)) and len(c) == 3:
-                    colors.append(tuple(c))
-        if not colors:
-            return  # this PDF has no fill-color rules/highlights to restore
-        dominant = Counter(colors).most_common(1)[0][0]
-        hex_color = "".join(f"{round(v * 255):02X}" for v in dominant)
+    def _normalize(text: str) -> str:
+        return re.sub(r"\s+", " ", text).strip().lower()
 
-    d = docx_lib.Document(docx_path)
+    def _rgb_to_hex(rgb) -> str:
+        return "".join(f"{max(0, min(255, round(v * 255))):02X}" for v in rgb)
 
-    def set_para_shading(paragraph, hex_c):
+    # 1) Read every real text line's dominant font/weight and match it
+    # against nearby vector drawings to classify each as an underline rule
+    # (thin, runs along the line's baseline) or a background fill (tall
+    # enough to sit behind the whole line), using the line's own color.
+    line_styles = defaultdict(list)
+    pdf_doc = fitz.open(pdf_path)
+    for page in pdf_doc:
+        rects = []
+        for dr in page.get_drawings():
+            if not dr.get("fill"):
+                continue
+            rect = dr.get("rect")
+            if rect is None or rect.height <= 0 or rect.width <= 0:
+                continue
+            rects.append({"rect": rect, "height": rect.height, "hex": _rgb_to_hex(dr["fill"])})
+
+        for block in page.get_text("dict")["blocks"]:
+            if block.get("type") != 0:
+                continue
+            for line in block["lines"]:
+                spans = line["spans"]
+                text = "".join(s["text"] for s in spans)
+                key = _normalize(text)
+                if not key:
+                    continue
+
+                font_counter = Counter()
+                bold = italic = False
+                for s in spans:
+                    n = max(1, len(s["text"]))
+                    font_counter[s["font"]] += n
+                    if "bold" in s["font"].lower() or (s["flags"] & 16):
+                        bold = True
+                    if "italic" in s["font"].lower() or "oblique" in s["font"].lower() or (s["flags"] & 2):
+                        italic = True
+                dom_font = font_counter.most_common(1)[0][0]
+
+                lx0, ltop, lx1, lbot = line["bbox"]
+                line_width = lx1 - lx0
+                underline, bg_hex = False, None
+                for r in rects:
+                    rx0, rtop, rx1, rbot = r["rect"]
+                    overlap = min(lx1, rx1) - max(lx0, rx0)
+                    if overlap <= 0 or line_width <= 0:
+                        continue
+                    overlap_ratio = overlap / line_width
+                    if r["height"] <= 2.5 and overlap_ratio > 0.3 and 0 <= (rtop - lbot) <= 4:
+                        underline = True
+                    elif r["height"] > 2.5 and overlap_ratio > 0.5 and rtop <= lbot and rbot >= ltop:
+                        bg_hex = r["hex"]
+
+                line_styles[key].append({
+                    "font": _map_pdf_font_to_word_font(dom_font),
+                    "bold": bold,
+                    "italic": italic,
+                    "underline": underline,
+                    "bg_hex": bg_hex,
+                })
+    pdf_doc.close()
+    if not line_styles:
+        return
+
+    # 2) Walk the converted docx and apply each match. Paragraph text is
+    # split back into per-line groups on <w:br/> run boundaries (pdf2docx
+    # emits one of these per source line), matched in document order
+    # against same-text PDF lines (a dict of lists, popped FIFO, so
+    # repeated lines like two "Total" rows still line up correctly).
+    def _line_groups(paragraph):
+        groups, current = [], []
+        for run in paragraph.runs:
+            if run.text == "\n" and run._r.find(qn("w:br")) is not None:
+                if current:
+                    groups.append(current)
+                current = []
+                continue
+            current.append(run)
+        if current:
+            groups.append(current)
+        return groups
+
+    def _set_font(run, font_name):
+        run.font.name = font_name
+        rPr = run._r.get_or_add_rPr()
+        rFonts = rPr.find(qn("w:rFonts"))
+        if rFonts is None:
+            rFonts = OxmlElement("w:rFonts")
+            rPr.append(rFonts)
+        for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            rFonts.set(qn(attr), font_name)
+
+    def _shade_paragraph(paragraph, hex_c):
         pPr = paragraph._p.get_or_add_pPr()
+        if pPr.find(qn("w:shd")) is not None:
+            return
         shd = OxmlElement("w:shd")
         shd.set(qn("w:val"), "clear")
         shd.set(qn("w:color"), "auto")
         shd.set(qn("w:fill"), hex_c)
         pPr.append(shd)
-        for run in paragraph.runs:
-            run.bold = True
-            run.font.color.rgb = docx_lib.shared.RGBColor(0xFF, 0xFF, 0xFF)
 
-    def set_cell_shading(cell, hex_c):
+    def _shade_cell(cell, hex_c):
         tcPr = cell._tc.get_or_add_tcPr()
+        if tcPr.find(qn("w:shd")) is not None:
+            return
         shd = OxmlElement("w:shd")
         shd.set(qn("w:val"), "clear")
         shd.set(qn("w:color"), "auto")
         shd.set(qn("w:fill"), hex_c)
         tcPr.append(shd)
 
-    def add_border(paragraph, hex_c, position="bottom", sz=12):
-        pPr = paragraph._p.get_or_add_pPr()
-        pBdr = pPr.find(qn("w:pBdr"))
-        if pBdr is None:
-            pBdr = OxmlElement("w:pBdr")
-            pPr.append(pBdr)
-        border = OxmlElement(f"w:{position}")
-        border.set(qn("w:val"), "single")
-        border.set(qn("w:sz"), str(sz))
-        border.set(qn("w:space"), "1")
-        border.set(qn("w:color"), hex_c)
-        pBdr.append(border)
+    def _process_paragraph(paragraph, shade_fn):
+        for group in _line_groups(paragraph):
+            text = "".join(r.text for r in group)
+            bucket = line_styles.get(_normalize(text))
+            if not bucket:
+                continue
+            style = bucket.pop(0)
+            for run in group:
+                if run.text and run.text != "\n":
+                    _set_font(run, style["font"])
+                    if style["bold"]:
+                        run.font.bold = True
+                    if style["italic"]:
+                        run.font.italic = True
+                    run.font.underline = style["underline"]
+            if style["bg_hex"]:
+                shade_fn(paragraph, style["bg_hex"])
 
-    # 1) Title rule: first short, bold paragraph near the top of the doc,
-    # a reasonable general stand-in for "the document title" since
-    # pdf2docx doesn't tag semantic headings.
-    for p in d.paragraphs[:8]:
-        text = p.text.strip()
-        if text and len(text) < 40 and any(r.bold for r in p.runs):
-            add_border(p, hex_color, position="top")
-            break
-
-    # 2) Grand-total highlight: the LAST "Total"-led line/row with a
-    # currency amount. Using the last match (not the first) matters --
-    # invoices commonly have an item-level subtotal "Total" row earlier
-    # and a separate grand-total "Total" row later; the later one is
-    # almost always the one meant to be visually highlighted. Checks
-    # paragraphs first (the common case after the repair pass above),
-    # falling back to table cells if no such paragraph is found.
-    last_para_match = None
+    d = docx_lib.Document(docx_path)
     for p in d.paragraphs:
-        text = p.text.strip()
-        if text.startswith("Total") and any(sym in text for sym in ("\u20b9", "$", "\u20ac")):
-            last_para_match = p
-    if last_para_match is not None:
-        set_para_shading(last_para_match, hex_color)
-    else:
-        last_row_match = None
-        for t in d.tables:
-            for row in t.rows:
-                texts = [c.text.strip() for c in row.cells]
-                if "Total" in texts and any(("\u20b9" in c or "$" in c) for c in texts):
-                    last_row_match = row
-        if last_row_match is not None:
-            for cell in last_row_match.cells:
-                if cell.text.strip() == "Total" or "\u20b9" in cell.text:
-                    set_cell_shading(cell, hex_color)
-                    for para in cell.paragraphs:
-                        for run in para.runs:
-                            run.bold = True
-
-    # 3) A second common rule line: restore an underline below any line
-    # containing "Payment Mode" (checking paragraphs first, falling back
-    # to table cells), which is a frequent invoice-template pattern for
-    # marking the end of a payment-summary block.
-    found = False
-    for p in d.paragraphs:
-        if "Payment Mode" in p.text and not found:
-            add_border(p, hex_color, position="bottom")
-            found = True
-    if not found:
-        for t in d.tables:
-            for row in t.rows:
-                for cell in row.cells:
-                    if "Payment Mode" in cell.text and not found:
-                        for para in cell.paragraphs:
-                            add_border(para, hex_color, position="bottom")
-                        found = True
-
+        _process_paragraph(p, _shade_paragraph)
+    for t in d.tables:
+        for row in t.rows:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    _process_paragraph(p, lambda para, hex_c, c=cell: _shade_cell(c, hex_c))
     d.save(docx_path)
 
 
