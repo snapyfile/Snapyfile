@@ -1,7 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import wordmark from "../assets/footer-logo.webp";
-import { ReviewDialog } from "./ReviewDialog";
 
 function XIcon() {
   return (
@@ -44,8 +42,6 @@ function InstagramIcon() {
 }
 
 export function SiteFooter() {
-  const [reviewOpen, setReviewOpen] = useState(false);
-
   const linkClass = "font-label-sm text-label-sm text-navy/90 hover:text-coral transition-colors";
   const headingClass =
     "font-label-md text-label-md text-navy font-semibold mb-3 uppercase tracking-wide";
@@ -121,9 +117,9 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <button type="button" onClick={() => setReviewOpen(true)} className={actionClass}>
+                <Link to="/reviews" className={actionClass}>
                   Write a review
-                </button>
+                </Link>
               </li>
             </ul>
           </div>
@@ -198,8 +194,6 @@ export function SiteFooter() {
           </p>
         </div>
       </div>
-
-      <ReviewDialog open={reviewOpen} onClose={() => setReviewOpen(false)} />
     </footer>
   );
 }

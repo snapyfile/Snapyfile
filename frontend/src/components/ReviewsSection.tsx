@@ -1,12 +1,11 @@
+import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { StarRating } from "./StarRating";
-import { ReviewDialog } from "./ReviewDialog";
 import { BugReportDialog } from "./BugReportDialog";
 import { getReviews, REVIEWS_UPDATED_EVENT, type Review } from "../lib/feedback-store";
 
 export function ReviewsSection() {
   const [userReviews, setUserReviews] = useState<Review[]>([]);
-  const [open, setOpen] = useState(false);
   const [bugOpen, setBugOpen] = useState(false);
 
   const refresh = useCallback(() => {
@@ -44,16 +43,15 @@ export function ReviewsSection() {
                 ({reviews.length} reviews)
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
+            <Link
+              to="/reviews"
               className="inline-flex items-center gap-2 rounded-full border border-coral/40 bg-white px-5 py-2.5 font-label-md text-label-md font-semibold text-coral hover:bg-coral hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
             >
               <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
                 rate_review
               </span>
               Write a review
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => setBugOpen(true)}
@@ -93,7 +91,6 @@ export function ReviewsSection() {
         )}
       </div>
 
-      <ReviewDialog open={open} onClose={() => setOpen(false)} />
       <BugReportDialog open={bugOpen} onClose={() => setBugOpen(false)} />
     </section>
   );

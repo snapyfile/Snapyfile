@@ -333,6 +333,40 @@ def _fix_malformed_nested_hyperlinks(docx_path: str) -> None:
 
 
 def pdf_to_word(input_path: str, output_path: str) -> str:
+    # --- Experimental in-house layout engine (region_segmentation.py +
+    # table_detection.py + document_model.py + docx_serializer.py) ---
+    # Strictly opt-in: only runs when PDF_ENGINE_EXPERIMENTAL=1 is set in
+    # the environment. It has only been validated against a couple of real
+    # documents so far (one Vyapar-template invoice, one resume) -- nowhere
+    # near enough to trust with real user traffic yet. Leaving this off by
+    # default means zero risk to the live site; flip it on deliberately
+    # (e.g. for your own manual testing against a wider sample set) rather
+    # than as the default path for everyone. On ANY failure -- including a
+    # low-confidence/incomplete result -- it falls straight through to the
+    # existing pdf2docx pipeline below, so enabling it can only ever ADD a
+    # chance of a better result, never remove the safety net.
+    if os.environ.get("PDF_ENGINE_EXPERIMENTAL") == "1":
+        try:
+            import pdfplumber
+            from document_model import build_document
+            from docx_serializer import render_document
+
+            with pdfplumber.open(input_path) as _pdf:
+                page_count = len(_pdf.pages)
+
+            # document_model.build_document only processes page 1 today --
+            # multi-page support hasn't been built yet. Silently truncating
+            # a multi-page upload to its first page would be worse than the
+            # existing pipeline, not better, so only attempt this on
+            # single-page documents until that's addressed.
+            if page_count == 1:
+                document = build_document(input_path)
+                if document.blocks:  # empty result -> not worth trusting, fall through
+                    render_document(document, output_path)
+                    return output_path
+        except Exception:
+            pass  # fall through to the pdf2docx pipeline below
+
     from pdf2docx import Converter
 
     cv = Converter(input_path)

@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { BLOG_POSTS, formatPostDate } from "../content/blog";
+import { formatPostDate } from "../content/blog";
+import { getAllPosts } from "../lib/blog-store";
 
 /** Subtle abstract brand pattern behind each blog card. */
 const CARD_PATTERN: React.CSSProperties = {
@@ -9,6 +10,7 @@ const CARD_PATTERN: React.CSSProperties = {
 };
 
 export const Route = createFileRoute("/_site/blog/")({
+  loader: async () => ({ posts: await getAllPosts() }),
   head: () => ({
     meta: [
       { title: "SnapyFile Blog | Guides for working with PDFs and documents" },
@@ -31,6 +33,8 @@ export const Route = createFileRoute("/_site/blog/")({
 });
 
 function BlogIndex() {
+  const { posts } = Route.useLoaderData();
+
   return (
     <div className="relative isolate">
       <div className="max-w-5xl mx-auto w-full px-margin-mobile md:px-margin-desktop py-lg md:py-xl">
@@ -48,7 +52,7 @@ function BlogIndex() {
         </header>
 
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-md">
-          {BLOG_POSTS.map((post) => (
+          {posts.map((post) => (
             <li key={post.slug} className="h-full">
               <Link
                 to="/blog/$slug"

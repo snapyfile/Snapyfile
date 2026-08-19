@@ -576,6 +576,249 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "how-to-convert-pdf-to-word",
+    title: "How to Convert PDF to Word",
+    description:
+      "Turn a PDF back into an editable .docx, and what to expect from the conversion depending on how the PDF was made.",
+    date: "2026-08-18",
+    readingTime: "4 min read",
+    category: "Guides",
+    icon: "description",
+    primaryTool: { slug: "pdf-to-word", label: "Convert PDF to Word" },
+    faqs: [
+      {
+        q: "Will the formatting look exactly the same in Word as it did in the PDF?",
+        a: "Very close for most documents, since fonts, layout, and basic tables are reconstructed automatically. Complex multi-column layouts or PDFs with no underlying text structure (scanned pages) are the two cases where you'll see the most drift and may need to tidy up the result manually.",
+      },
+      {
+        q: "Can I convert a scanned PDF to Word?",
+        a: "Yes, though the result depends on whether the PDF has a text layer already. A scanned page saved as a plain image needs OCR to extract editable text at all, rather than a straightforward layout conversion.",
+      },
+      {
+        q: "Why did my PDF's table come out oddly spaced in Word?",
+        a: "PDFs don't store an explicit table structure the way Word does, converters have to infer column boundaries from where text sits on the page. Tables with visible grid lines convert most reliably; borderless tables laid out purely with spacing are the trickiest case.",
+      },
+    ],
+    body: [
+      {
+        paragraphs: [
+          "A PDF is meant to look the same everywhere, which is exactly the problem when you need to actually edit it. Converting back to Word gives you editable text, but how well it comes out depends heavily on how the PDF was built in the first place.",
+        ],
+      },
+      {
+        heading: "What converts cleanly",
+        paragraphs: [],
+        bullets: [
+          "Documents exported directly from Word, Google Docs, or similar, these have clean, well-structured text underneath and convert the most reliably.",
+          "Simple tables with visible borders, the grid lines give the converter clear column and row boundaries to work from.",
+          "Standard fonts (Calibri, Arial, Times New Roman), these map back correctly without substitution.",
+        ],
+      },
+      {
+        heading: "What needs a closer look afterward",
+        paragraphs: [],
+        bullets: [
+          "Scanned documents with no text layer, these need OCR first, plain conversion will produce an empty or garbled document.",
+          "Borderless tables laid out with spacing rather than grid lines, worth a quick check that columns landed where expected.",
+          "Multi-column layouts (newsletters, some invoices), these can convert into an unexpected reading order since Word documents flow in a single column by default.",
+        ],
+      },
+      {
+        heading: "Going the other direction",
+        paragraphs: [
+          "If you're starting from a Word document and need a PDF instead, that's the simpler direction, see converting Word to PDF the right way.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-convert-pdf-to-excel",
+    title: "How to Convert PDF to Excel",
+    description:
+      "Getting tables out of a PDF and into a real, editable spreadsheet, without retyping every row by hand.",
+    date: "2026-08-18",
+    readingTime: "4 min read",
+    category: "Guides",
+    icon: "table_chart",
+    primaryTool: { slug: "pdf-to-excel", label: "Convert PDF to Excel" },
+    faqs: [
+      {
+        q: "Will formulas from the original spreadsheet come back after conversion?",
+        a: "No. A PDF only contains the calculated values that were visible when it was created, not the underlying formulas, since PDFs don't preserve spreadsheet logic. You'll get the numbers as static values in Excel, not live calculations.",
+      },
+      {
+        q: "What happens if my PDF has multiple tables on one page?",
+        a: "Each table is generally detected and extracted separately where there's clear visual separation between them. Tables that sit very close together with little gap between them are more likely to get merged incorrectly, worth a quick check after conversion.",
+      },
+      {
+        q: "Does this work on a PDF that's just one table spanning many pages?",
+        a: "Yes, a multi-page table converts with each page's rows appended in order, though it's worth checking the header row didn't get repeated as data partway through if the source PDF repeated headers on every page.",
+      },
+    ],
+    body: [
+      {
+        paragraphs: [
+          "A financial statement, an exported report, a data table someone sent as a PDF instead of the original file, retyping rows of numbers by hand is exactly the kind of tedious that a converter should be handling instead.",
+        ],
+      },
+      {
+        heading: "What to expect",
+        paragraphs: [
+          "The tool detects table structure from the PDF and reconstructs it as rows and columns in a real .xlsx file you can sort, filter, and calculate with. Text outside of tables comes through too, but the main value here is getting tabular data into a format you can actually work with.",
+        ],
+      },
+      {
+        heading: "Getting the cleanest result",
+        paragraphs: [],
+        bullets: [
+          "PDFs with visible table borders convert most reliably, the grid gives clear row and column boundaries.",
+          "If a PDF has several small tables close together, check the output carefully, tight spacing is the main thing that can cause two tables to merge into one incorrectly.",
+          "Remember that formulas don't survive the round trip, only the values, if you need working formulas you'll need to rebuild them in Excel afterward.",
+        ],
+      },
+      {
+        heading: "Sending data the other way",
+        paragraphs: [
+          "If you're starting with a spreadsheet and need a shareable, non-editable version instead, {{tool:excel-to-pdf|Excel to PDF}} is the direction you want.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-convert-excel-to-pdf",
+    title: "How to Convert Excel to PDF",
+    description:
+      "Turning a spreadsheet into a clean, shareable PDF without columns cutting off or pages splitting in the wrong place.",
+    date: "2026-08-18",
+    readingTime: "3 min read",
+    category: "Guides",
+    icon: "table_chart",
+    primaryTool: { slug: "excel-to-pdf", label: "Convert Excel to PDF" },
+    faqs: [
+      {
+        q: "Why does my Excel sheet look cut off in the PDF?",
+        a: "PDFs use fixed page widths, so a spreadsheet wider than the printable area gets cut off unless the print area or scaling is set correctly in Excel first. Set the print area and check page layout in Excel's Page Setup before converting for a predictable result.",
+      },
+      {
+        q: "Can I convert just one sheet from a workbook with several?",
+        a: "Yes, select the sheet you want, or set Excel's print area to just the range you need, before exporting. The conversion follows whatever print area and sheet selection is already configured.",
+      },
+      {
+        q: "Will my Excel formulas show up as formulas in the PDF?",
+        a: "No, a PDF is a fixed snapshot, so formulas convert to their calculated values, not the formula itself. This is expected, a PDF is meant to be shared and read, not recalculated.",
+      },
+    ],
+    body: [
+      {
+        paragraphs: [
+          "Sending someone a raw .xlsx file when you just want them to read it invites accidental edits, sorting mishaps, and formula changes. A PDF freezes the sheet exactly as intended.",
+        ],
+      },
+      {
+        heading: "Before you convert",
+        paragraphs: [],
+        bullets: [
+          "Set the print area in Excel to exactly the range you want in the PDF, everything outside it gets left out.",
+          "Check Page Layout > Print Titles if your sheet is wide, this repeats header columns on each page instead of losing context.",
+          "Use Page Setup's 'Fit to' scaling if a wide table keeps spilling onto extra pages.",
+        ],
+      },
+      {
+        heading: "Converting",
+        paragraphs: [
+          "Once the print area and scaling look right in Excel's print preview, run the file through {{tool:excel-to-pdf|Excel to PDF}}. What you see in that preview is what the PDF will contain, so it's worth getting right before converting rather than after.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-convert-pdf-to-powerpoint",
+    title: "How to Convert PDF to PowerPoint",
+    description:
+      "Turning PDF slides or a PDF report into an editable presentation you can actually work with in PowerPoint.",
+    date: "2026-08-18",
+    readingTime: "3 min read",
+    category: "Guides",
+    icon: "slideshow",
+    primaryTool: { slug: "pdf-to-ppt", label: "Convert PDF to PowerPoint" },
+    faqs: [
+      {
+        q: "I received a PDF export of a deck someone else made, will editing it in PowerPoint be easy?",
+        a: "Text and images convert to editable elements, but expect to spend some time tidying spacing and alignment, a PDF doesn't preserve the original slide layout's structure, only its visual appearance, so the converter is rebuilding an approximation rather than restoring the original file.",
+      },
+      {
+        q: "Does each PDF page become its own slide?",
+        a: "Yes, one page maps to one slide, in order.",
+      },
+    ],
+    body: [
+      {
+        paragraphs: [
+          "The original .pptx is gone, all you have is a PDF export, and now you need to actually change a slide. This is a common enough situation, and it's exactly what this conversion is for.",
+        ],
+      },
+      {
+        heading: "What to expect",
+        paragraphs: [
+          "Each page of the PDF becomes one slide, with text and images placed as separate, editable elements rather than a flattened image. It's a reconstruction, not a restoration, expect to nudge some spacing and alignment once it's open in PowerPoint, particularly on visually dense slides.",
+        ],
+      },
+      {
+        heading: "If you're starting from PowerPoint instead",
+        paragraphs: [
+          "Going the other direction, turning a finished deck into a PDF for sharing, is the more reliable conversion since there's no layout to reconstruct, see {{tool:ppt-to-pdf|PowerPoint to PDF}}.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-convert-a-scanned-document-to-pdf",
+    title: "How to Convert a Scanned Document to PDF",
+    description:
+      "Turning phone photos or scanner output into a single, properly ordered PDF, and when you need OCR instead of just a scan.",
+    date: "2026-08-18",
+    readingTime: "4 min read",
+    category: "Guides",
+    icon: "document_scanner",
+    primaryTool: { slug: "scan-pdf", label: "Scan to PDF" },
+    faqs: [
+      {
+        q: "What's the difference between just scanning to PDF and using OCR?",
+        a: "A plain scan saves each page as an image inside a PDF, you can view and print it, but you can't select or search the text. OCR (optical character recognition) additionally reads the text in that image and adds a real, searchable, selectable text layer underneath it.",
+      },
+      {
+        q: "My scanned pages came out in the wrong order, what happened?",
+        a: "This usually happens when photos or scans are uploaded in the order they were taken rather than the order they should read in. Check the page order before finalizing, most scan tools let you drag pages to reorder them.",
+      },
+      {
+        q: "Can I combine photos from my phone into one scanned PDF?",
+        a: "Yes, that's one of the most common uses, photograph each page, upload them together, and they combine into a single multi-page PDF in the order you arrange them.",
+      },
+    ],
+    body: [
+      {
+        paragraphs: [
+          "A stack of paper becomes a stack of phone photos becomes, ideally, one clean PDF you can actually search, share, and file away, not a folder of oddly-cropped images with the pages out of order.",
+        ],
+      },
+      {
+        heading: "Scanning from your phone",
+        paragraphs: [],
+        bullets: [
+          "Photograph each page in good, even lighting, avoiding shadows across the text.",
+          "Upload the photos to {{tool:scan-pdf|Scan to PDF}} in the order they should appear, or drag to reorder afterward.",
+          "Combine them into a single PDF rather than sending separate image files.",
+        ],
+      },
+      {
+        heading: "Plain scan vs. searchable scan",
+        paragraphs: [
+          "A basic scan-to-PDF gives you an image of each page, fine for archiving or printing, but you can't select or search the text inside it. If you need to search the document later, or copy a paragraph out of it, OCR adds a real text layer underneath the image so the content becomes searchable and selectable without changing how the page looks.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getPost(slug: string) {

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "contact" | "reviews" | "feedback" | "bugs";
+type Tab = "contact" | "reviews" | "feedback" | "bugs" | "blog";
 
 type ContactRow = {
   id: string;
@@ -49,13 +49,39 @@ type BugRow = {
   status: string;
   created_at: string;
 };
+type BlogRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  icon: string;
+  reading_time: string;
+  content: string;
+  created_at: string;
+};
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "contact", label: "Contact" },
   { id: "reviews", label: "Reviews" },
   { id: "feedback", label: "Feedback" },
   { id: "bugs", label: "Bug Reports" },
+  { id: "blog", label: "Blog" },
 ];
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function estimateReadingTime(content: string) {
+  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.round(words / 200));
+  return `${minutes} min read`;
+}
 
 function fmt(date: string) {
   return new Date(date).toLocaleString();
@@ -238,6 +264,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
   const [reviews, setReviews] = useState<ReviewRow[]>([]);
   const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
   const [bugs, setBugs] = useState<BugRow[]>([]);
+  const [blogPosts, setBlogPosts] = useState<BlogRow[]>([]);
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -246,16 +273,18 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
     setLoading(true);
     setLoadError("");
     try {
-      const [c, r, f, b] = await Promise.all([
+      const [c, r, f, b, p] = await Promise.all([
         supabase.from("contact_submissions").select("*").order("created_at", { ascending: false }),
         supabase.from("reviews").select("*").order("created_at", { ascending: false }),
         supabase.from("feedback").select("*").order("created_at", { ascending: false }),
         supabase.from("bug_reports").select("*").order("created_at", { ascending: false }),
+        supabase.from("blog_posts").select("*").order("created_at", { ascending: false }),
       ]);
       setContact((c.data as ContactRow[]) ?? []);
       setReviews((r.data as ReviewRow[]) ?? []);
       setFeedback((f.data as FeedbackRow[]) ?? []);
       setBugs((b.data as BugRow[]) ?? []);
+      setBlogPosts((p.data as BlogRow[]) ?? []);
     } catch (err) {
       // Without this, a thrown error here leaves `loading` true forever and
       // the dashboard shows "Loading…" indefinitely.
@@ -285,6 +314,48 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
       setBugs((rows) => rows.map((r) => (r.id === id ? { ...r, status } : r)));
     } catch (err) {
       console.error("Failed to update bug status:", err);
+    }
+  }
+
+  async function createBlogPost(input: {
+    title: string;
+    slug: string;
+    category: string;
+    description: string;
+    content: string;
+    icon: string;
+  }): Promise<{ ok: true } | { ok: false; error: string }> {
+    try {
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .insert({
+          title: input.title.trim(),
+          slug: input.slug.trim(),
+          category: input.category.trim() || "Guides",
+          description: input.description.trim(),
+          content: input.content.trim(),
+          icon: input.icon.trim() || "article",
+          reading_time: estimateReadingTime(input.content),
+        })
+        .select()
+        .single();
+      if (error || !data) {
+        return { ok: false, error: error?.message || "Couldn't publish the post." };
+      }
+      setBlogPosts((rows) => [data as BlogRow, ...rows]);
+      return { ok: true };
+    } catch (err) {
+      console.error("Failed to publish blog post:", err);
+      return { ok: false, error: "Couldn't publish the post. Please try again." };
+    }
+  }
+
+  async function deleteBlogPost(id: string) {
+    try {
+      await supabase.from("blog_posts").delete().eq("id", id);
+      setBlogPosts((rows) => rows.filter((r) => r.id !== id));
+    } catch (err) {
+      console.error("Failed to delete blog post:", err);
     }
   }
 
@@ -544,8 +615,233 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
               </tbody>
             </table>
           )}
+
+          {tab === "blog" && (
+            <BlogTab posts={blogPosts} onCreate={createBlogPost} onDelete={deleteBlogPost} />
+          )}
         </div>
       )}
     </Shell>
+  );
+}
+
+function BlogTab({
+  posts,
+  onCreate,
+  onDelete,
+}: {
+  posts: BlogRow[];
+  onCreate: (input: {
+    title: string;
+    slug: string;
+    category: string;
+    description: string;
+    content: string;
+    icon: string;
+  }) => Promise<{ ok: true } | { ok: false; error: string }>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [category, setCategory] = useState("Guides");
+  const [icon, setIcon] = useState("article");
+  const [description, setDescription] = useState("");
+  const [content, setContent] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  const autoSlug = useMemo(() => slugify(title), [title]);
+  const effectiveSlug = slugTouched ? slug : autoSlug;
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    const finalSlug = slugify(effectiveSlug);
+    if (!title.trim() || !description.trim() || !content.trim() || !finalSlug) {
+      setError("Title, slug, description and content are all required.");
+      return;
+    }
+    setBusy(true);
+    const result = await onCreate({
+      title,
+      slug: finalSlug,
+      category,
+      description,
+      content,
+      icon,
+    });
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    setTitle("");
+    setSlug("");
+    setSlugTouched(false);
+    setDescription("");
+    setContent("");
+    setSuccess(true);
+    setTimeout(() => setSuccess(false), 3000);
+  }
+
+  const field =
+    "w-full h-11 px-3 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 outline-none font-body-md text-body-md";
+  const label = "block font-label-sm text-label-sm text-navy font-semibold mb-1.5";
+
+  return (
+    <div className="p-4">
+      <form
+        onSubmit={onSubmit}
+        className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-light-gray border border-cool-gray rounded-xl p-4 mb-6"
+      >
+        <div className="md:col-span-2">
+          <p className="font-label-md text-label-md text-navy font-semibold mb-1">New blog post</p>
+          <p className="font-label-sm text-label-sm text-slate-gray">
+            Published posts appear on the public blog immediately.
+          </p>
+        </div>
+
+        {error && (
+          <p role="alert" className="md:col-span-2 font-label-sm text-label-sm text-error">
+            {error}
+          </p>
+        )}
+        {success && (
+          <p role="status" className="md:col-span-2 font-label-sm text-label-sm text-green-700">
+            Post published.
+          </p>
+        )}
+
+        <div>
+          <label className={label} htmlFor="blog-title">Title</label>
+          <input
+            id="blog-title"
+            className={field}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="How to merge PDF files online"
+            required
+          />
+        </div>
+
+        <div>
+          <label className={label} htmlFor="blog-slug">
+            Slug <span className="text-slate-gray font-normal">(used in the URL)</span>
+          </label>
+          <input
+            id="blog-slug"
+            className={field}
+            value={effectiveSlug}
+            onChange={(e) => {
+              setSlugTouched(true);
+              setSlug(e.target.value);
+            }}
+            placeholder="how-to-merge-pdf-files-online"
+            required
+          />
+        </div>
+
+        <div>
+          <label className={label} htmlFor="blog-category">Category</label>
+          <input
+            id="blog-category"
+            className={field}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder="Guides"
+          />
+        </div>
+
+        <div>
+          <label className={label} htmlFor="blog-icon">
+            Icon <span className="text-slate-gray font-normal">(Material Symbols name)</span>
+          </label>
+          <input
+            id="blog-icon"
+            className={field}
+            value={icon}
+            onChange={(e) => setIcon(e.target.value)}
+            placeholder="article"
+          />
+        </div>
+
+        <div className="md:col-span-2">
+          <label className={label} htmlFor="blog-description">Short description</label>
+          <textarea
+            id="blog-description"
+            className="w-full p-3 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 outline-none font-body-md text-body-md resize-none"
+            rows={2}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="One or two sentences shown on the blog index and in search results."
+            required
+          />
+        </div>
+
+        <div className="md:col-span-2">
+          <label className={label} htmlFor="blog-content">
+            Content <span className="text-slate-gray font-normal">(leave a blank line between paragraphs)</span>
+          </label>
+          <textarea
+            id="blog-content"
+            className="w-full p-3 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 outline-none font-body-md text-body-md resize-none"
+            rows={10}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Write the article body here..."
+            required
+          />
+        </div>
+
+        <div className="md:col-span-2">
+          <button
+            type="submit"
+            disabled={busy}
+            className="h-11 px-6 rounded-xl bg-coral hover:bg-coral-hover disabled:opacity-60 text-white font-label-md text-label-md font-semibold"
+          >
+            {busy ? "Publishing…" : "Publish post"}
+          </button>
+        </div>
+      </form>
+
+      <table className="w-full min-w-[680px]">
+        <thead className="bg-light-gray">
+          <tr>
+            <th className={th}>Title</th>
+            <th className={th}>Slug</th>
+            <th className={th}>Category</th>
+            <th className={th}>Published</th>
+            <th className={th}>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {posts.length === 0 ? (
+            <tr>
+              <td className={td} colSpan={5}>No posts published from here yet.</td>
+            </tr>
+          ) : (
+            posts.map((row) => (
+              <tr key={row.id}>
+                <td className={td}>{row.title}</td>
+                <td className={`${td} whitespace-nowrap`}>{row.slug}</td>
+                <td className={td}>{row.category}</td>
+                <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                <td className={td}>
+                  <button
+                    type="button"
+                    onClick={() => void onDelete(row.id)}
+                    className="px-3 h-9 rounded-lg font-label-sm text-label-sm font-semibold border border-coral text-coral hover:bg-coral/10 transition-colors"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -16,6 +16,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site.index'
 import { Route as SiteAboutRouteImport } from './routes/_site.about'
 import { Route as SiteContactRouteImport } from './routes/_site.contact'
 import { Route as SitePrivacyPolicyRouteImport } from './routes/_site.privacy-policy'
+import { Route as SiteReviewsRouteImport } from './routes/_site.reviews'
 import { Route as SiteSecurityRouteImport } from './routes/_site.security'
 import { Route as SiteTermsAndConditionsRouteImport } from './routes/_site.terms-and-conditions'
 import { Route as SiteBlogIndexRouteImport } from './routes/_site.blog.index'
@@ -80,6 +81,11 @@ const SiteContactRoute = SiteContactRouteImport.update({
 const SitePrivacyPolicyRoute = SitePrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteReviewsRoute = SiteReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
   getParentRoute: () => SiteRoute,
 } as any)
 const SiteSecurityRoute = SiteSecurityRouteImport.update({
@@ -246,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof SiteAboutRoute
   '/contact': typeof SiteContactRoute
   '/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/reviews': typeof SiteReviewsRoute
   '/security': typeof SiteSecurityRoute
   '/terms-and-conditions': typeof SiteTermsAndConditionsRoute
   '/blog/$slug': typeof SiteBlogSlugRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/about': typeof SiteAboutRoute
   '/contact': typeof SiteContactRoute
   '/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/reviews': typeof SiteReviewsRoute
   '/security': typeof SiteSecurityRoute
   '/terms-and-conditions': typeof SiteTermsAndConditionsRoute
   '/': typeof SiteIndexRoute
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/_site/about': typeof SiteAboutRoute
   '/_site/contact': typeof SiteContactRoute
   '/_site/privacy-policy': typeof SitePrivacyPolicyRoute
+  '/_site/reviews': typeof SiteReviewsRoute
   '/_site/security': typeof SiteSecurityRoute
   '/_site/terms-and-conditions': typeof SiteTermsAndConditionsRoute
   '/_site/': typeof SiteIndexRoute
@@ -367,6 +376,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/privacy-policy'
+    | '/reviews'
     | '/security'
     | '/terms-and-conditions'
     | '/blog/$slug'
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/privacy-policy'
+    | '/reviews'
     | '/security'
     | '/terms-and-conditions'
     | '/'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/_site/about'
     | '/_site/contact'
     | '/_site/privacy-policy'
+    | '/_site/reviews'
     | '/_site/security'
     | '/_site/terms-and-conditions'
     | '/_site/'
@@ -534,6 +546,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof SitePrivacyPolicyRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/reviews': {
+      id: '/_site/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof SiteReviewsRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/security': {
@@ -760,6 +779,7 @@ interface SiteRouteChildren {
   SiteAboutRoute: typeof SiteAboutRoute
   SiteContactRoute: typeof SiteContactRoute
   SitePrivacyPolicyRoute: typeof SitePrivacyPolicyRoute
+  SiteReviewsRoute: typeof SiteReviewsRoute
   SiteSecurityRoute: typeof SiteSecurityRoute
   SiteTermsAndConditionsRoute: typeof SiteTermsAndConditionsRoute
   SiteIndexRoute: typeof SiteIndexRoute
@@ -798,6 +818,7 @@ const SiteRouteChildren: SiteRouteChildren = {
   SiteAboutRoute: SiteAboutRoute,
   SiteContactRoute: SiteContactRoute,
   SitePrivacyPolicyRoute: SitePrivacyPolicyRoute,
+  SiteReviewsRoute: SiteReviewsRoute,
   SiteSecurityRoute: SiteSecurityRoute,
   SiteTermsAndConditionsRoute: SiteTermsAndConditionsRoute,
   SiteIndexRoute: SiteIndexRoute,

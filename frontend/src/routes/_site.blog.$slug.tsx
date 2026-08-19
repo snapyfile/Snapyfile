@@ -1,12 +1,14 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { BLOG_POSTS, formatPostDate, getPost, type BlogPost } from "../content/blog";
+import { formatPostDate, type BlogPost } from "../content/blog";
 import { blogHead, getRelatedPosts } from "../lib/blog-seo";
+import { getAllPosts, getPostBySlug } from "../lib/blog-store";
 
 export const Route = createFileRoute("/_site/blog/$slug")({
-  loader: ({ params }) => {
-    const post = getPost(params.slug);
+  loader: async ({ params }) => {
+    const post = await getPostBySlug(params.slug);
     if (!post) throw notFound();
-    return { post };
+    const allPosts = await getAllPosts();
+    return { post, allPosts };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -63,8 +65,8 @@ function ParagraphText({ text }: { text: string }) {
 }
 
 function BlogPostPage() {
-  const { post } = Route.useLoaderData() as { post: BlogPost };
-  const more = getRelatedPosts(BLOG_POSTS, post, 3);
+  const { post, allPosts } = Route.useLoaderData() as { post: BlogPost; allPosts: BlogPost[] };
+  const more = getRelatedPosts(allPosts, post, 3);
 
   return (
     <article className="max-w-3xl mx-auto w-full px-margin-mobile md:px-margin-desktop py-lg">

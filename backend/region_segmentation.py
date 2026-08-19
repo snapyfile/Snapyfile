@@ -87,13 +87,16 @@ class Region:
         return " ".join(w["text"] for w in ws)[:80]
 
 
-def _merge_into_bands(intervals: list) -> list:
+def _merge_into_bands(intervals: list, tolerance: float = 1.5) -> list:
     """Union overlapping/near-touching (top, bottom) intervals into bands.
-    A 1.5pt tolerance absorbs normal sub-pixel/rounding gaps between
-    characters on the same visual line without merging distinct lines."""
+    Default 1.5pt tolerance absorbs normal sub-pixel/rounding gaps between
+    characters on the same visual line without merging distinct lines.
+    table_detection.py reuses this with a larger tolerance to cluster a
+    table row's fragments (numbers, currency symbols, etc. often land at
+    slightly different baselines within what is visually one row)."""
     bands = []
     for top, bottom in sorted(intervals):
-        if bands and top <= bands[-1][1] + 1.5:
+        if bands and top <= bands[-1][1] + tolerance:
             bands[-1] = (bands[-1][0], max(bands[-1][1], bottom))
         else:
             bands.append((top, bottom))
@@ -171,7 +174,7 @@ def segment_page(page, gap_threshold: float = None) -> list:
     gap calculation (useful when testing/tuning against a specific
     document style). The heading+rule signal (see module docstring) is
     always applied in addition, since it targets a different failure mode."""
-    words = page.extract_words(extra_attrs=["size"])
+    words = page.extract_words(extra_attrs=["size", "fontname", "non_stroking_color"])
     if not words:
         return []
 
