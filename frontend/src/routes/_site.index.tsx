@@ -4,13 +4,14 @@ import { DecorBackground } from "../components/DecorBackground";
 import { ReviewsSection } from "../components/ReviewsSection";
 import { SecurityBadges } from "../components/SecurityBadges";
 import { ToolSearchBar } from "../components/ToolSearchBar";
+import { absoluteUrl } from "../lib/seo-constants";
+import ogImagePath from "../assets/header-logo.webp?url";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "../components/ui/accordion";
-
 
 const POPULAR_SLUGS = [
   "merge-pdf",
@@ -38,7 +39,37 @@ export const Route = createFileRoute("/_site/")({
         property: "og:description",
         content: "Convert Word, PDF, and Excel files fast and free.",
       },
+      { property: "og:url", content: absoluteUrl("/") },
+      { property: "og:image", content: absoluteUrl(ogImagePath) },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: absoluteUrl(ogImagePath) },
+      { name: "twitter:title", content: "SnapyFile | Every file tool you need, in one place." },
+      {
+        name: "twitter:description",
+        content: "Convert Word, PDF, and Excel files fast and free.",
+      },
+    ],
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "SnapyFile",
+              url: absoluteUrl("/"),
+              logo: absoluteUrl(ogImagePath),
+            },
+            {
+              "@type": "WebSite",
+              name: "SnapyFile",
+              url: absoluteUrl("/"),
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: HomePage,
@@ -72,7 +103,11 @@ function HomePage() {
               className="inline-flex items-center gap-2 bg-coral hover:bg-coral-hover text-white px-8 py-3.5 rounded-full font-label-md text-label-md font-semibold shadow-md active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Explore Tools
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 20 }}
+                aria-hidden="true"
+              >
                 arrow_forward
               </span>
             </Link>
@@ -80,12 +115,9 @@ function HomePage() {
         </div>
       </section>
 
-
       {/* Popular Tools */}
       <section className="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop pt-md md:pt-xl pb-xl">
-
         <div className="text-center mb-md md:mb-lg">
-
           <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold mb-xs">
             Popular Tools
           </h2>
@@ -98,7 +130,10 @@ function HomePage() {
             const cardInner = (
               <>
                 <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-lg bg-primary/5 group-hover:bg-primary/10 flex items-center justify-center text-coral mb-3 sm:mb-md transition-colors">
-                  <span className="material-symbols-outlined text-[22px] sm:text-[28px]" aria-hidden="true">
+                  <span
+                    className="material-symbols-outlined text-[22px] sm:text-[28px]"
+                    aria-hidden="true"
+                  >
                     {tool.icon}
                   </span>
                 </div>
@@ -170,7 +205,6 @@ function HomePage() {
         </div>
       </section>
 
-
       {/* Reviews */}
       <ReviewsSection />
 
@@ -216,7 +250,6 @@ const TRUST_TAGS = [
   { icon: "lock", label: "256-bit Encryption" },
   { icon: "bolt", label: "No Sign-Up Needed" },
 ];
-
 
 const FAQS = [
   {

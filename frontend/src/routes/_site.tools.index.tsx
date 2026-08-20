@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { getCategorizedTools, isComingSoon } from "../lib/tools";
+import { absoluteUrl } from "../lib/seo-constants";
+import ogImagePath from "../assets/header-logo.webp?url";
 
 export const Route = createFileRoute("/_site/tools/")({
   head: () => ({
@@ -16,7 +18,12 @@ export const Route = createFileRoute("/_site/tools/")({
         property: "og:description",
         content: "Every SnapyFile conversion tool in one place.",
       },
+      { property: "og:url", content: absoluteUrl("/tools") },
+      { property: "og:image", content: absoluteUrl(ogImagePath) },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: absoluteUrl(ogImagePath) },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/tools") }],
   }),
   component: ToolsPage,
 });
@@ -29,9 +36,7 @@ function ToolsPage() {
       category,
       tools: q
         ? tools.filter(
-            (t) =>
-              t.title.toLowerCase().includes(q) ||
-              t.cardDescription.toLowerCase().includes(q),
+            (t) => t.title.toLowerCase().includes(q) || t.cardDescription.toLowerCase().includes(q),
           )
         : tools,
     }))
@@ -67,14 +72,12 @@ function ToolsPage() {
         </div>
 
         <div className="space-y-lg md:space-y-xl">
-
           {categorized.length === 0 && (
             <p className="text-center font-body-md text-body-md text-secondary py-lg">
               No tools match “{query}”.
             </p>
           )}
           {categorized.map(({ category, tools }) => (
-
             <div key={category.id}>
               <div className="flex items-center gap-3 mb-md">
                 <span
@@ -135,7 +138,8 @@ function ToolsPage() {
               Safe. Secure. Fast.
             </h2>
             <p className="font-body-lg text-body-lg text-on-primary/80 max-w-2xl">
-              File processing runs through our secure conversion service and results are never stored longer than needed.
+              File processing runs through our secure conversion service and results are never
+              stored longer than needed.
             </p>
           </div>
         </div>
@@ -144,7 +148,11 @@ function ToolsPage() {
   );
 }
 
-function ToolCardBody({ tool }: { tool: { title: string; cardDescription: string; icon: string } }) {
+function ToolCardBody({
+  tool,
+}: {
+  tool: { title: string; cardDescription: string; icon: string };
+}) {
   return (
     <>
       <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center rounded-lg bg-primary-fixed text-primary mb-2 sm:mb-base">
@@ -155,7 +163,9 @@ function ToolCardBody({ tool }: { tool: { title: string; cardDescription: string
       <h3 className="font-headline-md text-[16px] leading-snug sm:text-headline-md text-on-surface group-hover:text-primary transition-colors">
         {tool.title}
       </h3>
-      <p className="font-body-md text-[13px] leading-snug sm:text-body-md text-secondary mt-1">{tool.cardDescription}</p>
+      <p className="font-body-md text-[13px] leading-snug sm:text-body-md text-secondary mt-1">
+        {tool.cardDescription}
+      </p>
     </>
   );
 }

@@ -1,6 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { formatPostDate } from "../content/blog";
 import { getAllPosts } from "../lib/blog-store";
+import { absoluteUrl } from "../lib/seo-constants";
+import ogImagePath from "../assets/header-logo.webp?url";
 
 /** Subtle abstract brand pattern behind each blog card. */
 const CARD_PATTERN: React.CSSProperties = {
@@ -25,9 +27,12 @@ export const Route = createFileRoute("/_site/blog/")({
         property: "og:description",
         content: "Practical, no-fluff guides on merging, compressing and protecting PDF files.",
       },
+      { property: "og:url", content: absoluteUrl("/blog") },
+      { property: "og:image", content: absoluteUrl(ogImagePath) },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: absoluteUrl(ogImagePath) },
     ],
-    links: [{ rel: "canonical", href: "/blog" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/blog") }],
   }),
   component: BlogIndex,
 });
@@ -59,7 +64,11 @@ function BlogIndex() {
                 params={{ slug: post.slug }}
                 className="group relative isolate overflow-hidden h-full flex flex-col bg-white border border-outline-variant/20 rounded-xl p-md shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
               >
-                <span aria-hidden="true" className="absolute inset-0 -z-10 opacity-[0.55]" style={CARD_PATTERN} />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 opacity-[0.55]"
+                  style={CARD_PATTERN}
+                />
                 <div className="flex items-center gap-2 mb-3">
                   <span
                     className="material-symbols-outlined text-coral"
@@ -84,7 +93,11 @@ function BlogIndex() {
                   </p>
                   <span className="inline-flex items-center gap-1 font-label-sm text-label-sm font-semibold text-coral group-hover:text-coral-hover transition-colors">
                     Read More
-                    <span className="material-symbols-outlined" style={{ fontSize: 16 }} aria-hidden="true">
+                    <span
+                      className="material-symbols-outlined"
+                      style={{ fontSize: 16 }}
+                      aria-hidden="true"
+                    >
                       arrow_forward
                     </span>
                   </span>

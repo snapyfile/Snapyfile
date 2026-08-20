@@ -1,7 +1,16 @@
-name: Keep Render Backend Awake
+name: Keep Render Services Awake
 
-# Runs every 14 minutes - just under Render's ~15 minute inactivity
-# spin-down window, so the backend never has a chance to go to sleep.
+# Runs every 14 minutes -- just under Render's ~15 minute free-tier
+# inactivity spin-down window -- so neither service gets a chance to sleep.
+#
+# This pings BOTH services. The frontend is a real Node SSR server
+# (nitro node-server preset), not a static site, so it's just as subject to
+# Render's free-tier spin-down as the backend -- a client-side-only ping
+# (frontend/src/lib/keep-alive.ts) can warm the backend while a visitor has
+# a tab open, but can't prevent the frontend's OWN server from sleeping,
+# and can't wake anything up if the site's been idle long enough that
+# nobody's there to trigger it. An external, schedule-based ping like this
+# one is what actually guarantees both stay warm regardless of traffic.
 on:
   schedule:
     - cron: "*/14 * * * *"
@@ -11,7 +20,11 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping health endpoint
+      - name: Ping frontend
         run: |
-          curl -s -o /dev/null -w "Health check responded: %{http_code}\n" \
+          curl -s -o /dev/null -w "Frontend responded: %{http_code}\n" \
+            https://snapyfile.com/
+      - name: Ping backend health endpoint
+        run: |
+          curl -s -o /dev/null -w "Backend responded: %{http_code}\n" \
             https://snapyfilerender.onrender.com/api/health

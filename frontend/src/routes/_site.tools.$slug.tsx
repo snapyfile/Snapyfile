@@ -2,7 +2,7 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ToolConverter } from "../components/ToolConverter";
 import { getTool } from "../lib/tools";
 import { hasToolSeo, toolHead } from "../lib/tool-seo";
-
+import { absoluteUrl } from "../lib/seo-constants";
 
 export const Route = createFileRoute("/_site/tools/$slug")({
   loader: ({ params }) => {
@@ -13,10 +13,7 @@ export const Route = createFileRoute("/_site/tools/$slug")({
   head: ({ params, loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [
-          { title: "Tool not found | SnapyFile" },
-          { name: "robots", content: "noindex" },
-        ],
+        meta: [{ title: "Tool not found | SnapyFile" }, { name: "robots", content: "noindex" }],
       };
     }
     const seoHead = toolHead(params.slug);
@@ -28,8 +25,9 @@ export const Route = createFileRoute("/_site/tools/$slug")({
         { name: "description", content: tool.description },
         { property: "og:title", content: `${tool.title} | SnapyFile` },
         { property: "og:description", content: tool.description },
+        { property: "og:url", content: absoluteUrl(`/tools/${params.slug}`) },
       ],
-      links: [{ rel: "canonical", href: `/tools/${params.slug}` }],
+      links: [{ rel: "canonical", href: absoluteUrl(`/tools/${params.slug}`) }],
     };
   },
 
@@ -68,16 +66,11 @@ function ToolPage() {
       </nav>
 
       <header className="text-center mb-lg max-w-2xl mx-auto">
-        <h1 className="font-headline-lg text-headline-lg text-navy mb-2">
-          {tool.title}
-        </h1>
-        <p className="font-body-lg text-body-lg text-slate-gray">
-          {tool.description}
-        </p>
+        <h1 className="font-headline-lg text-headline-lg text-navy mb-2">{tool.title}</h1>
+        <p className="font-body-lg text-body-lg text-slate-gray">{tool.description}</p>
       </header>
 
       <ToolConverter tool={tool} />
-
     </div>
   );
 }

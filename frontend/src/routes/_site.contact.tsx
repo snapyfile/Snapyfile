@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { submitContactMessage } from "../lib/feedback-store";
+import { absoluteUrl } from "../lib/seo-constants";
+import ogImagePath from "../assets/header-logo.webp?url";
 
 export const Route = createFileRoute("/_site/contact")({
   head: () => ({
@@ -16,7 +18,12 @@ export const Route = createFileRoute("/_site/contact")({
         property: "og:description",
         content: "Send us questions, feedback, or bug reports.",
       },
+      { property: "og:url", content: absoluteUrl("/contact") },
+      { property: "og:image", content: absoluteUrl(ogImagePath) },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: absoluteUrl(ogImagePath) },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/contact") }],
   }),
   component: ContactPage,
 });
@@ -54,8 +61,7 @@ function ContactPage() {
 
   const inputClass =
     "w-full h-14 px-5 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 transition-all duration-200 outline-none font-body-md text-body-md";
-  const labelClass =
-    "block font-label-md text-label-md text-navy font-semibold mb-3";
+  const labelClass = "block font-label-md text-label-md text-navy font-semibold mb-3";
 
   return (
     <section className="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop py-xl md:py-2xl">
@@ -75,7 +81,9 @@ function ContactPage() {
               role="status"
               className="mb-5 p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 flex items-center gap-2"
             >
-              <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                check_circle
+              </span>
               <span className="font-body-md text-body-md">
                 Thanks, your message has been sent. We'll get back to you shortly.
               </span>
@@ -144,7 +152,11 @@ function ContactPage() {
               className="w-full h-14 bg-coral hover:bg-coral-hover disabled:opacity-60 text-white font-label-md text-label-md font-semibold rounded-xl shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
             >
               <span>{busy ? "Sending…" : "Send message"}</span>
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 20 }}
+                aria-hidden="true"
+              >
                 send
               </span>
             </button>
@@ -158,7 +170,11 @@ function ContactPage() {
               href="mailto:snapyfile@gmail.com"
               className="font-body-md text-body-md text-coral font-semibold hover:underline flex items-center gap-2"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 18 }}
+                aria-hidden="true"
+              >
                 mail
               </span>
               snapyfile@gmail.com

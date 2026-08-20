@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { SecurityBadges } from "../components/SecurityBadges";
+import { absoluteUrl } from "../lib/seo-constants";
+import ogImagePath from "../assets/header-logo.webp?url";
 
 export const Route = createFileRoute("/_site/security")({
   head: () => ({
@@ -18,9 +20,12 @@ export const Route = createFileRoute("/_site/security")({
         content:
           "SSL protection, HTTPS encryption, secure file processing and automatic file deletion.",
       },
+      { property: "og:url", content: absoluteUrl("/security") },
+      { property: "og:image", content: absoluteUrl(ogImagePath) },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: absoluteUrl(ogImagePath) },
     ],
-    links: [{ rel: "canonical", href: "/security" }],
+    links: [{ rel: "canonical", href: absoluteUrl("/security") }],
   }),
   component: SecurityPage,
 });

@@ -1,5 +1,6 @@
 import { SEO_META } from "../content/seo/meta";
-import ogImage from "../assets/header-logo.webp?url";
+import ogImagePath from "../assets/header-logo.webp?url";
+import { SITE_URL, absoluteUrl } from "./seo-constants";
 
 export function hasToolSeo(slug: string): boolean {
   return slug in SEO_META;
@@ -18,6 +19,8 @@ export function toolHead(slug: string) {
   if (!seo) return { meta: [{ title: "SnapyFile" }] };
 
   const path = seo.path ?? toolPath(slug);
+  const url = absoluteUrl(path);
+  const ogImage = absoluteUrl(ogImagePath);
   const title = seo.seoTitle;
   const description = seo.metaDescription;
 
@@ -28,14 +31,14 @@ export function toolHead(slug: string) {
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: path },
+      { property: "og:url", content: url },
       { property: "og:image", content: ogImage },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: ogImage },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
     ],
-    links: [{ rel: "canonical", href: path }],
+    links: [{ rel: "canonical", href: url }],
     scripts: [
       {
         type: "application/ld+json",
@@ -47,7 +50,7 @@ export function toolHead(slug: string) {
               name: title.split(" | ")[0].trim(),
               applicationCategory: "BusinessApplication",
               operatingSystem: "Any",
-              url: path,
+              url,
               description,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               publisher: { "@type": "Organization", name: "SnapyFile" },
@@ -63,13 +66,13 @@ export function toolHead(slug: string) {
             {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-                { "@type": "ListItem", position: 2, name: "Tools", item: "/tools" },
+                { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+                { "@type": "ListItem", position: 2, name: "Tools", item: absoluteUrl("/tools") },
                 {
                   "@type": "ListItem",
                   position: 3,
                   name: seo.seoTitle.split(" | ")[0].trim(),
-                  item: path,
+                  item: url,
                 },
               ],
             },

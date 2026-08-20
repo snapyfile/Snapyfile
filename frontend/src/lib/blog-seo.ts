@@ -1,5 +1,6 @@
 import type { BlogPost } from "../content/blog";
-import ogImage from "../assets/header-logo.webp?url";
+import ogImagePath from "../assets/header-logo.webp?url";
+import { SITE_URL, absoluteUrl } from "./seo-constants";
 
 /**
  * Head metadata (title, description, canonical, OG/Twitter, JSON-LD) for a
@@ -17,6 +18,8 @@ import ogImage from "../assets/header-logo.webp?url";
  */
 export function blogHead(post: BlogPost) {
   const path = `/blog/${post.slug}`;
+  const url = absoluteUrl(path);
+  const ogImage = absoluteUrl(ogImagePath);
   const title = `${post.title} | SnapyFile Blog`;
   const description = post.description;
 
@@ -29,16 +32,18 @@ export function blogHead(post: BlogPost) {
       { property: "og:title", content: post.title },
       { property: "og:description", content: description },
       { property: "og:type", content: "article" },
-      { property: "og:url", content: path },
+      { property: "og:url", content: url },
       { property: "og:image", content: ogImage },
       { property: "article:published_time", content: post.date },
-      ...(post.updatedDate ? [{ property: "article:modified_time", content: post.updatedDate }] : []),
+      ...(post.updatedDate
+        ? [{ property: "article:modified_time", content: post.updatedDate }]
+        : []),
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: ogImage },
       { name: "twitter:title", content: post.title },
       { name: "twitter:description", content: description },
     ],
-    links: [{ rel: "canonical", href: path }],
+    links: [{ rel: "canonical", href: url }],
     scripts: [
       {
         type: "application/ld+json",
@@ -51,7 +56,7 @@ export function blogHead(post: BlogPost) {
               description,
               datePublished: post.date,
               dateModified: post.updatedDate ?? post.date,
-              url: path,
+              url,
               image: ogImage,
               publisher: { "@type": "Organization", name: "SnapyFile" },
               author: { "@type": "Organization", name: "SnapyFile" },
@@ -71,9 +76,9 @@ export function blogHead(post: BlogPost) {
             {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-                { "@type": "ListItem", position: 2, name: "Blog", item: "/blog" },
-                { "@type": "ListItem", position: 3, name: post.title, item: path },
+                { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+                { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl("/blog") },
+                { "@type": "ListItem", position: 3, name: post.title, item: url },
               ],
             },
           ],
@@ -90,7 +95,9 @@ export function blogHead(post: BlogPost) {
  * sense once the blog has 50 posts instead of 6.
  */
 export function getRelatedPosts(allPosts: BlogPost[], current: BlogPost, count = 3): BlogPost[] {
-  const sameCategory = allPosts.filter((p) => p.slug !== current.slug && p.category === current.category);
+  const sameCategory = allPosts.filter(
+    (p) => p.slug !== current.slug && p.category === current.category,
+  );
   const others = allPosts.filter((p) => p.slug !== current.slug && p.category !== current.category);
   return [...sameCategory, ...others].slice(0, count);
 }

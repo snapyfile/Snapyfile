@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { StarRating } from "../components/StarRating";
 import { submitReview, type ValidationErrors } from "../lib/feedback-store";
+import { absoluteUrl } from "../lib/seo-constants";
+import ogImagePath from "../assets/header-logo.webp?url";
 
 export const Route = createFileRoute("/_site/reviews")({
   head: () => ({
@@ -16,7 +18,12 @@ export const Route = createFileRoute("/_site/reviews")({
         property: "og:description",
         content: "Share your experience with SnapyFile's free file tools.",
       },
+      { property: "og:url", content: absoluteUrl("/reviews") },
+      { property: "og:image", content: absoluteUrl(ogImagePath) },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: absoluteUrl(ogImagePath) },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/reviews") }],
   }),
   component: ReviewsPage,
 });
@@ -68,7 +75,9 @@ function ReviewsPage() {
               role="status"
               className="mb-5 p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 flex items-center gap-2"
             >
-              <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                check_circle
+              </span>
               <span className="font-body-md text-body-md">
                 Thanks, your review has been submitted for approval.
               </span>
@@ -142,7 +151,11 @@ function ReviewsPage() {
               className="w-full h-14 bg-coral hover:bg-coral-hover disabled:opacity-60 text-white font-label-md text-label-md font-semibold rounded-xl shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2"
             >
               <span>{busy ? "Submitting…" : "Submit review"}</span>
-              <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 20 }}
+                aria-hidden="true"
+              >
                 rate_review
               </span>
             </button>

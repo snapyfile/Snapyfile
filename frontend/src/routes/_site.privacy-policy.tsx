@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "../components/LegalPage";
+import { absoluteUrl } from "../lib/seo-constants";
+import ogImagePath from "../assets/header-logo.webp?url";
 
 export const Route = createFileRoute("/_site/privacy-policy")({
   head: () => ({
@@ -15,7 +17,12 @@ export const Route = createFileRoute("/_site/privacy-policy")({
         property: "og:description",
         content: "How SnapyFile handles your files and personal data.",
       },
+      { property: "og:url", content: absoluteUrl("/privacy-policy") },
+      { property: "og:image", content: absoluteUrl(ogImagePath) },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: absoluteUrl(ogImagePath) },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/privacy-policy") }],
   }),
   component: PrivacyPage,
 });
@@ -27,10 +34,10 @@ function PrivacyPage() {
       lastUpdated="August 7, 2026"
       intro={
         <>
-          SnapyFile ("we," "us," or "our"). This Privacy Policy explains what information we
-          collect when you use SnapyFile (the "Service"), how we use it, and the rights you have.
-          By using SnapyFile, you agree to the practices described in this policy. If you do not
-          agree, please do not use the Service.
+          SnapyFile ("we," "us," or "our"). This Privacy Policy explains what information we collect
+          when you use SnapyFile (the "Service"), how we use it, and the rights you have. By using
+          SnapyFile, you agree to the practices described in this policy. If you do not agree,
+          please do not use the Service.
         </>
       }
       sections={[
@@ -39,14 +46,14 @@ function PrivacyPage() {
           heading: "1. The Short Version",
           body: (
             <p>
-              SnapyFile is a free, no account file conversion and editing tool. When you use a
-              tool, your file is uploaded to our server only for the moment it takes to complete
-              the operation you requested, then it is permanently deleted, typically within
-              seconds. We do not use a database to store your files, we do not build a backup of
-              them, and we do not read or inspect their contents except where a specific tool
-              (Chat with PDF, Translate PDF) requires reading text to perform the exact function
-              you asked for. We do not sell your data, and we do not currently use cookies,
-              analytics, or advertising on this site.
+              SnapyFile is a free, no account file conversion and editing tool. When you use a tool,
+              your file is uploaded to our server only for the moment it takes to complete the
+              operation you requested, then it is permanently deleted, typically within seconds. We
+              do not use a database to store your files, we do not build a backup of them, and we do
+              not read or inspect their contents except where a specific tool (Chat with PDF,
+              Translate PDF) requires reading text to perform the exact function you asked for. We
+              do not sell your data, and we do not currently use cookies, analytics, or advertising
+              on this site.
             </p>
           ),
         },
@@ -58,7 +65,9 @@ function PrivacyPage() {
               <h3 className="font-headline-md text-navy mt-2 mb-1">2.1 Files You Upload</h3>
               <p>When you use any SnapyFile tool, your file is:</p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>Uploaded to our server and saved temporarily in a private, randomly named folder</li>
+                <li>
+                  Uploaded to our server and saved temporarily in a private, randomly named folder
+                </li>
                 <li>
                   Processed using the specific operation you requested (for example, merging,
                   compressing, converting, or watermarking)
@@ -72,16 +81,15 @@ function PrivacyPage() {
               <p>
                 We do not store, review, copy, back up, or retain your files after processing
                 completes. We do not use your files for any purpose other than performing the
-                operation you requested, and we do not use your file content to train any AI
-                model.
+                operation you requested, and we do not use your file content to train any AI model.
               </p>
               <p>
-                <strong>Exception, Chat with PDF and Translate PDF:</strong> these two tools work
-                by reading the text content of your document in order to answer your question or
-                produce a translation. For these tools only, the extracted text is sent to
-                Google's Gemini API (a third party AI service) to generate the response. See
-                Section 5 for details on this transfer. No other SnapyFile tool reads or inspects
-                your file's content.
+                <strong>Exception, Chat with PDF and Translate PDF:</strong> these two tools work by
+                reading the text content of your document in order to answer your question or
+                produce a translation. For these tools only, the extracted text is sent to Google's
+                Gemini API (a third party AI service) to generate the response. See Section 5 for
+                details on this transfer. No other SnapyFile tool reads or inspects your file's
+                content.
               </p>
 
               <h3 className="font-headline-md text-navy mt-4 mb-1">
@@ -91,10 +99,10 @@ function PrivacyPage() {
                 If you contact us through our Contact form, the information you submit, typically
                 your name, email address, and message content, is stored in our database and
                 reviewed by our team through an internal admin dashboard so that we can respond to
-                you. If you email us directly, we receive whatever information you choose to
-                include in that email. Either way, we use this information only to respond to your
-                inquiry and do not use it for marketing without your separate consent, and it is
-                not visible to other users of the Service.
+                you. If you email us directly, we receive whatever information you choose to include
+                in that email. Either way, we use this information only to respond to your inquiry
+                and do not use it for marketing without your separate consent, and it is not visible
+                to other users of the Service.
               </p>
 
               <h3 className="font-headline-md text-navy mt-4 mb-1">
@@ -104,8 +112,8 @@ function PrivacyPage() {
                 Like any web service, our hosting provider automatically logs basic technical
                 information with each request, which may include your IP address, browser type,
                 device type, and the page or endpoint accessed. This is standard server log data
-                used for security, abuse prevention, and diagnosing technical issues. It is not
-                run through any analytics platform.
+                used for security, abuse prevention, and diagnosing technical issues. It is not run
+                through any analytics platform.
               </p>
 
               <h3 className="font-headline-md text-navy mt-4 mb-1">
@@ -161,8 +169,8 @@ function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Consent:</strong> where we introduce any future feature (such as cookies
-                  or analytics) that legally requires your consent, which we will request
-                  separately at that time
+                  or analytics) that legally requires your consent, which we will request separately
+                  at that time
                 </li>
               </ul>
             </>
@@ -213,9 +221,9 @@ function PrivacyPage() {
             <p>
               Because our service providers (including Render and Google) may process data in
               countries other than your own, your information may be transferred to, stored, and
-              processed in jurisdictions with different data protection laws than your home
-              country. Where required, we rely on our providers' own compliance mechanisms (such
-              as Standard Contractual Clauses) for these transfers.
+              processed in jurisdictions with different data protection laws than your home country.
+              Where required, we rely on our providers' own compliance mechanisms (such as Standard
+              Contractual Clauses) for these transfers.
             </p>
           ),
         },
@@ -226,9 +234,9 @@ function PrivacyPage() {
             <ul className="list-disc pl-6 space-y-2">
               <li>
                 <strong>Uploaded and processed files:</strong> automatically deleted from our
-                server, typically within seconds of your download completing, whether the
-                operation succeeds or fails. We do not use a database to store your files and do
-                not keep backups.
+                server, typically within seconds of your download completing, whether the operation
+                succeeds or fails. We do not use a database to store your files and do not keep
+                backups.
               </li>
               <li>
                 <strong>Chat with PDF and Translate PDF text sent to Google:</strong> governed by
@@ -240,8 +248,8 @@ function PrivacyPage() {
                 necessary to respond to and resolve your inquiry, after which they may be deleted.
               </li>
               <li>
-                <strong>Basic server logs:</strong> retained only as long as necessary for
-                security and diagnostic purposes, then routinely purged or aggregated.
+                <strong>Basic server logs:</strong> retained only as long as necessary for security
+                and diagnostic purposes, then routinely purged or aggregated.
               </li>
             </ul>
           ),
@@ -254,15 +262,15 @@ function PrivacyPage() {
               <p>
                 We use HTTPS encryption for all data transmitted between your browser and our
                 servers. Uploaded files are processed in temporary, isolated storage on our server
-                and deleted immediately after processing. Because files are not retained beyond
-                that short window, we do not separately encrypt them at rest.
+                and deleted immediately after processing. Because files are not retained beyond that
+                short window, we do not separately encrypt them at rest.
               </p>
               <p>
                 We use reasonable technical and organizational measures appropriate to a free, no
-                account service to protect the limited information we handle. However, no method
-                of transmission or storage over the internet is 100% secure, and we cannot
-                guarantee absolute security. You use the Service at your own risk with respect to
-                matters outside our reasonable control.
+                account service to protect the limited information we handle. However, no method of
+                transmission or storage over the internet is 100% secure, and we cannot guarantee
+                absolute security. You use the Service at your own risk with respect to matters
+                outside our reasonable control.
               </p>
             </>
           ),
@@ -273,8 +281,8 @@ function PrivacyPage() {
           body: (
             <>
               <p>
-                Depending on your location, you may have rights under laws such as the GDPR
-                (EU/UK), CCPA/CPRA (California), or similar frameworks, including the right to:
+                Depending on your location, you may have rights under laws such as the GDPR (EU/UK),
+                CCPA/CPRA (California), or similar frameworks, including the right to:
               </p>
               <ul className="list-disc pl-6 space-y-1">
                 <li>Know what information we hold about you</li>
@@ -288,9 +296,9 @@ function PrivacyPage() {
                 <li>Lodge a complaint with your local data protection authority</li>
               </ul>
               <p>
-                Because we do not retain your file content after processing (except where Section
-                5 applies) and do not require an account, most requests can typically be resolved
-                by confirming we hold no such data. To exercise any of these rights, contact us at{" "}
+                Because we do not retain your file content after processing (except where Section 5
+                applies) and do not require an account, most requests can typically be resolved by
+                confirming we hold no such data. To exercise any of these rights, contact us at{" "}
                 <a href="mailto:snapyfile@gmail.com" className="text-coral hover:underline">
                   snapyfile@gmail.com
                 </a>
@@ -304,10 +312,10 @@ function PrivacyPage() {
           heading: "10. Children's Privacy",
           body: (
             <p>
-              SnapyFile is not directed to children under 13 (or the relevant age of digital
-              consent in your jurisdiction), and we do not knowingly collect personal information
-              from children. If you believe a child has provided us with personal information,
-              please contact us and we will take appropriate steps to delete it.
+              SnapyFile is not directed to children under 13 (or the relevant age of digital consent
+              in your jurisdiction), and we do not knowingly collect personal information from
+              children. If you believe a child has provided us with personal information, please
+              contact us and we will take appropriate steps to delete it.
             </p>
           ),
         },
@@ -329,8 +337,8 @@ function PrivacyPage() {
           heading: "12. Contact Us",
           body: (
             <p>
-              If you have questions about this Privacy Policy or how we handle information,
-              contact us at{" "}
+              If you have questions about this Privacy Policy or how we handle information, contact
+              us at{" "}
               <a href="mailto:snapyfile@gmail.com" className="text-coral hover:underline">
                 snapyfile@gmail.com
               </a>
