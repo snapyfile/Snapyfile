@@ -3,7 +3,14 @@ import { ALL_TOOLS, TOOL_CATEGORIES, isComingSoon } from "../lib/tools";
 
 const BY_SLUG = new Map(ALL_TOOLS.map((t) => [t.slug, t]));
 
-const FALLBACK = ["merge-pdf", "compress-pdf", "pdf-to-word", "split-pdf", "word-to-pdf", "image-to-pdf"];
+const FALLBACK = [
+  "merge-pdf",
+  "compress-pdf",
+  "pdf-to-word",
+  "split-pdf",
+  "word-to-pdf",
+  "image-to-pdf",
+];
 
 /** Sibling tools from the same task category, topped up with popular tools. */
 function getRelatedSlugs(slug: string, count = 6): string[] {
@@ -25,7 +32,9 @@ export function RelatedTools({ slug }: { slug: string }) {
   return (
     <section className="max-w-7xl mx-auto w-full px-margin-mobile md:px-margin-desktop pb-xl">
       <div className="max-w-3xl mx-auto w-full border-t border-cool-gray/60 pt-lg">
-        <h2 className="font-headline-lg text-headline-lg text-navy font-bold mb-sm">Related tools</h2>
+        <h2 className="font-headline-lg text-headline-lg text-navy font-bold mb-sm">
+          Related tools
+        </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {related.map((s) => {
             const tool = BY_SLUG.get(s)!;

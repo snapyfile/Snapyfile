@@ -3,7 +3,11 @@ const BADGES = [
   { icon: "encrypted", label: "HTTPS encryption", detail: "256-bit in transit encryption." },
   { icon: "shield", label: "Secure processing", detail: "Isolated conversion workers." },
   { icon: "delete_sweep", label: "Auto file deletion", detail: "Files removed after processing." },
-  { icon: "visibility_off", label: "No tracking of files", detail: "We never read your documents." },
+  {
+    icon: "visibility_off",
+    label: "No tracking of files",
+    detail: "We never read your documents.",
+  },
 ];
 
 /**

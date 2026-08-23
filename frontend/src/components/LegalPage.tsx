@@ -23,13 +23,9 @@ export function LegalPage({
         <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-3">
           {title}
         </h1>
-        <p className="font-label-md text-label-md text-slate-gray">
-          Last updated: {lastUpdated}
-        </p>
+        <p className="font-label-md text-label-md text-slate-gray">Last updated: {lastUpdated}</p>
         {intro ? (
-          <p className="mt-md font-body-md text-body-md text-on-surface leading-relaxed">
-            {intro}
-          </p>
+          <p className="mt-md font-body-md text-body-md text-on-surface leading-relaxed">{intro}</p>
         ) : null}
       </header>
 

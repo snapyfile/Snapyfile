@@ -99,7 +99,6 @@ export function SiteHeader() {
     toolsCloseTimer.current = setTimeout(() => setToolsOpen(false), 150);
   }
 
-
   return (
     <header className="w-full sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-outline-variant/20 shadow-sm">
       <nav className="flex items-center justify-between gap-4 lg:gap-8 xl:gap-10 w-full px-margin-mobile md:px-margin-desktop py-3 max-w-7xl mx-auto">
@@ -177,7 +176,11 @@ export function SiteHeader() {
               className={`${linkClass} text-navy inline-flex items-center gap-1 outline-none`}
             >
               Legal
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 18 }}
+                aria-hidden="true"
+              >
                 expand_more
               </span>
             </DropdownMenuTrigger>
@@ -216,11 +219,29 @@ export function SiteHeader() {
           className="lg:hidden inline-flex items-center justify-center h-11 w-11 rounded-lg text-navy hover:bg-light-gray transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
         >
           {open ? (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           ) : (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           )}
@@ -231,7 +252,9 @@ export function SiteHeader() {
       <div
         ref={megaPanelRef}
         className={`hidden lg:block absolute left-0 right-0 top-full z-40 transition-all duration-200 ease-out ${
-          toolsOpen ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-2 pointer-events-none"
+          toolsOpen
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 -translate-y-2 pointer-events-none"
         }`}
         onMouseEnter={openTools}
         onMouseLeave={scheduleCloseTools}
@@ -284,7 +307,11 @@ export function SiteHeader() {
                 className="inline-flex items-center gap-1 font-label-sm text-label-sm font-semibold text-coral hover:text-coral-hover transition-colors"
               >
                 View All Tools
-                <span className="material-symbols-outlined" style={{ fontSize: 16 }} aria-hidden="true">
+                <span
+                  className="material-symbols-outlined"
+                  style={{ fontSize: 16 }}
+                  aria-hidden="true"
+                >
                   arrow_forward
                 </span>
               </Link>
@@ -375,7 +402,7 @@ export function SiteHeader() {
                             <li key={tool.slug}>
                               <Link
                                 to="/tools/$slug"
-                          params={{ slug: tool.slug }}
+                                params={{ slug: tool.slug }}
                                 onClick={() => {
                                   setOpen(false);
                                   setMobileToolsOpen(false);
@@ -409,7 +436,11 @@ export function SiteHeader() {
                   className="mt-1 mx-3 inline-flex items-center gap-1 px-2 py-2 rounded-md font-label-md text-label-md font-semibold text-coral hover:text-coral-hover"
                 >
                   View All Tools
-                  <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
+                  <span
+                    className="material-symbols-outlined"
+                    style={{ fontSize: 18 }}
+                    aria-hidden="true"
+                  >
                     arrow_forward
                   </span>
                 </Link>

@@ -20,8 +20,7 @@ export function ReviewsSection() {
 
   const reviews = userReviews;
 
-  const average =
-    reviews.reduce((sum, r) => sum + r.rating, 0) / (reviews.length || 1);
+  const average = reviews.reduce((sum, r) => sum + r.rating, 0) / (reviews.length || 1);
 
   return (
     <section className="bg-transparent border-y border-cool-gray py-xl">
@@ -47,7 +46,11 @@ export function ReviewsSection() {
               to="/reviews"
               className="inline-flex items-center gap-2 rounded-full border border-coral/40 bg-white px-5 py-2.5 font-label-md text-label-md font-semibold text-coral hover:bg-coral hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 18 }}
+                aria-hidden="true"
+              >
                 rate_review
               </span>
               Write a review
@@ -57,7 +60,11 @@ export function ReviewsSection() {
               onClick={() => setBugOpen(true)}
               className="inline-flex items-center gap-2 rounded-full border border-coral/40 bg-white px-5 py-2.5 font-label-md text-label-md font-semibold text-coral hover:bg-coral hover:text-white transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: 18 }}
+                aria-hidden="true"
+              >
                 bug_report
               </span>
               Report a Bug

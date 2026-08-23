@@ -4,13 +4,7 @@ import { getToolSeo } from "../lib/tool-seo-content";
 
 const TITLES = new Map(ALL_TOOLS.map((t) => [t.slug, t.title]));
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-lg">
       <h2 className="font-headline-lg text-headline-lg text-navy font-bold mb-sm">{title}</h2>
@@ -57,7 +51,11 @@ export function ToolSeoContent({ slug }: { slug: string }) {
           <ul className="grid sm:grid-cols-2 gap-2">
             {seo.features.map((f) => (
               <li key={f} className="flex gap-2 font-body-md text-body-md text-slate-gray">
-                <span className="material-symbols-outlined text-coral shrink-0" style={{ fontSize: 20 }} aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-coral shrink-0"
+                  style={{ fontSize: 20 }}
+                  aria-hidden="true"
+                >
                   check_circle
                 </span>
                 <span>{f}</span>
@@ -78,7 +76,11 @@ export function ToolSeoContent({ slug }: { slug: string }) {
           <ul className="space-y-2">
             {seo.useCases.map((u) => (
               <li key={u} className="flex gap-2 font-body-md text-body-md text-slate-gray">
-                <span className="material-symbols-outlined text-coral shrink-0" style={{ fontSize: 20 }} aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-coral shrink-0"
+                  style={{ fontSize: 20 }}
+                  aria-hidden="true"
+                >
                   arrow_right
                 </span>
                 <span>{u}</span>
@@ -89,10 +91,10 @@ export function ToolSeoContent({ slug }: { slug: string }) {
 
         <Section title="Privacy and security">
           <p className="font-body-md text-body-md text-slate-gray leading-relaxed">
-            Your file is sent over an encrypted HTTPS connection to our processing service, converted,
-            and returned straight to your browser. Files are not kept for browsing, sharing or
-            training, they are removed from the processing server once your result has been produced,
-            and SnapyFile never asks you to create an account to use a tool.
+            Your file is sent over an encrypted HTTPS connection to our processing service,
+            converted, and returned straight to your browser. Files are not kept for browsing,
+            sharing or training, they are removed from the processing server once your result has
+            been produced, and SnapyFile never asks you to create an account to use a tool.
           </p>
         </Section>
 

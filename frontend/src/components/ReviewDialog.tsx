@@ -51,11 +51,12 @@ export function ReviewDialog({ open, onClose }: { open: boolean; onClose: () => 
       description="Tell others how SnapyFile worked for you."
     >
       {done ? (
-        <div
-          role="status"
-          className="flex flex-col items-center text-center py-6 gap-2"
-        >
-          <span className="material-symbols-outlined text-coral" style={{ fontSize: 44 }} aria-hidden="true">
+        <div role="status" className="flex flex-col items-center text-center py-6 gap-2">
+          <span
+            className="material-symbols-outlined text-coral"
+            style={{ fontSize: 44 }}
+            aria-hidden="true"
+          >
             check_circle
           </span>
           <p className="font-headline-md text-headline-md text-navy font-bold">Thank you!</p>

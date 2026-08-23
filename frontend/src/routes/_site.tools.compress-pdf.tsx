@@ -2,9 +2,11 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { playDownloadSound } from "../lib/download-sound";
 import { ProcessingPanel } from "../components/ProcessingPanel";
 import { toolHead } from "../lib/tool-seo";
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useRef, useState, useEffect, type ChangeEvent, type DragEvent } from "react";
 import { API_BASE } from "../lib/tools";
 import { MAX_SIZE_BYTES, formatSize, isPdf } from "../lib/file-utils";
+import { logUsageEvent } from "../lib/usage-tracking";
+import { parseApiError } from "../lib/api-error";
 
 export const Route = createFileRoute("/_site/tools/compress-pdf")({
   head: () => toolHead("compress-pdf"),
@@ -18,6 +20,10 @@ function CompressPdfPage() {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+
+  useEffect(() => {
+    logUsageEvent("tool_click", "compress-pdf");
+  }, []);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [compressedSize, setCompressedSize] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -45,6 +51,7 @@ function CompressPdfPage() {
       return;
     }
     setFile(f);
+    logUsageEvent("file_upload", "compress-pdf");
   }
 
   function onDrop(e: DragEvent<HTMLDivElement>) {
@@ -81,20 +88,17 @@ function CompressPdfPage() {
       fd.append("file", file, file.name);
       const res = await fetch(`${API_BASE}/api/compress-pdf`, { method: "POST", body: fd });
       if (!res.ok) {
-        let msg = `Compression failed (${res.status}).`;
-        try {
-          const text = await res.text();
-          if (text) msg = `Compression failed: ${text.slice(0, 300)}`;
-        } catch {
-          /* ignore */
-        }
-        throw new Error(msg);
+        throw new Error(await parseApiError(res, "Compression failed"));
       }
       const blob = await res.blob();
-      const typed = blob.type && blob.type !== "application/octet-stream" ? blob : new Blob([blob], { type: "application/pdf" });
+      const typed =
+        blob.type && blob.type !== "application/octet-stream"
+          ? blob
+          : new Blob([blob], { type: "application/pdf" });
       setCompressedSize(typed.size);
       setDownloadUrl(URL.createObjectURL(typed));
       setStatus("done");
+      logUsageEvent("file_conversion", "compress-pdf");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setStatus("error");
@@ -115,7 +119,9 @@ function CompressPdfPage() {
           to="/tools"
           className="inline-flex items-center gap-xs text-secondary hover:text-primary transition-colors font-label-md text-label-md"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">arrow_back</span>
+          <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">
+            arrow_back
+          </span>
           Back to all tools
         </Link>
       </nav>
@@ -136,13 +142,23 @@ function CompressPdfPage() {
             onDragEnter={onDragOver}
             onDragLeave={onDragLeave}
             className={`upload-dashed rounded-xl p-xl flex flex-col items-center justify-center cursor-pointer transition-all mb-md text-center ${
-              isDragging ? "bg-primary/5 scale-[1.01]" : "bg-surface-container-low hover:bg-surface-container"
+              isDragging
+                ? "bg-primary/5 scale-[1.01]"
+                : "bg-surface-container-low hover:bg-surface-container"
             }`}
           >
             <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-md">
-              <span className="material-symbols-outlined text-primary" style={{ fontSize: 40 }} aria-hidden="true">compress</span>
+              <span
+                className="material-symbols-outlined text-primary"
+                style={{ fontSize: 40 }}
+                aria-hidden="true"
+              >
+                compress
+              </span>
             </div>
-            <h3 className="font-headline-md text-headline-md text-on-surface mb-xs">Drop your .pdf file here</h3>
+            <h3 className="font-headline-md text-headline-md text-on-surface mb-xs">
+              Drop your .pdf file here
+            </h3>
             <p className="text-body-md text-on-surface-variant">or click to browse</p>
             <input
               ref={inputRef}
@@ -156,11 +172,15 @@ function CompressPdfPage() {
           <div className="mb-md p-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-soft flex items-center justify-between gap-md">
             <div className="flex items-center gap-md min-w-0">
               <div className="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-secondary" aria-hidden="true">draft</span>
+                <span className="material-symbols-outlined text-secondary" aria-hidden="true">
+                  draft
+                </span>
               </div>
               <div className="min-w-0">
                 <p className="font-label-md text-label-md text-on-surface truncate">{file.name}</p>
-                <p className="font-label-sm text-label-sm text-on-secondary-container">{formatSize(file.size)}</p>
+                <p className="font-label-sm text-label-sm text-on-secondary-container">
+                  {formatSize(file.size)}
+                </p>
               </div>
             </div>
             <button
@@ -175,8 +195,13 @@ function CompressPdfPage() {
         )}
 
         {error && (
-          <div role="alert" className="mb-md p-md rounded-lg bg-error-container text-on-error-container border border-error/20 flex items-start gap-xs">
-            <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">error</span>
+          <div
+            role="alert"
+            className="mb-md p-md rounded-lg bg-error-container text-on-error-container border border-error/20 flex items-start gap-xs"
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
+              error
+            </span>
             <p className="font-body-md text-body-md">{error}</p>
           </div>
         )}
@@ -205,7 +230,9 @@ function CompressPdfPage() {
           {status === "done" && downloadUrl && file && compressedSize != null && (
             <div className="w-full flex flex-col items-center gap-md">
               <div className="flex items-center gap-xs text-green-600 font-label-md text-label-md">
-                <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  check_circle
+                </span>
                 Compression complete!
               </div>
               <div className="w-full p-md rounded-lg bg-surface-container-low border border-outline-variant/40 text-center">
@@ -219,13 +246,22 @@ function CompressPdfPage() {
               <a
                 href={downloadUrl}
                 download={downloadName}
-                onClick={playDownloadSound}
+                onClick={() => {
+                  playDownloadSound();
+                  logUsageEvent("file_download", "compress-pdf");
+                }}
                 className="w-full md:w-64 bg-green-600 text-white h-[56px] rounded-lg font-label-md text-label-md font-bold shadow-lg hover:bg-green-700 active:scale-95 transition-all flex items-center justify-center gap-xs"
               >
-                <span className="material-symbols-outlined" aria-hidden="true">download</span>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  download
+                </span>
                 Download compressed PDF
               </a>
-              <button type="button" onClick={removeFile} className="font-label-md text-label-md text-primary hover:underline">
+              <button
+                type="button"
+                onClick={removeFile}
+                className="font-label-md text-label-md text-primary hover:underline"
+              >
                 Compress another file
               </button>
             </div>
@@ -244,9 +280,18 @@ function CompressPdfPage() {
 
 function Spinner() {
   return (
-    <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <svg
+      className="animate-spin h-5 w-5"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      />
     </svg>
   );
 }

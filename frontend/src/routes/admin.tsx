@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { AdminAnalyticsTab } from "../components/AdminAnalyticsTab";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-type Tab = "contact" | "reviews" | "feedback" | "bugs" | "blog";
+type Tab = "analytics" | "contact" | "reviews" | "feedback" | "bugs" | "blog";
 
 type ContactRow = {
   id: string;
@@ -62,6 +63,7 @@ type BlogRow = {
 };
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: "analytics", label: "Analytics" },
   { id: "contact", label: "Contact" },
   { id: "reviews", label: "Reviews" },
   { id: "feedback", label: "Feedback" },
@@ -143,7 +145,11 @@ function AdminPage() {
   }, [check]);
 
   if (checking) {
-    return <Shell><p className="font-body-md text-body-md text-slate-gray">Checking access…</p></Shell>;
+    return (
+      <Shell>
+        <p className="font-body-md text-body-md text-slate-gray">Checking access…</p>
+      </Shell>
+    );
   }
 
   if (!userEmail) return <SignIn onSignedIn={check} initialError={checkError} />;
@@ -259,13 +265,15 @@ function SignIn({
 }
 
 function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promise<void> }) {
-  const [tab, setTab] = useState<Tab>("contact");
+  const [tab, setTab] = useState<Tab>("analytics");
   const [contact, setContact] = useState<ContactRow[]>([]);
   const [reviews, setReviews] = useState<ReviewRow[]>([]);
   const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
   const [bugs, setBugs] = useState<BugRow[]>([]);
   const [blogPosts, setBlogPosts] = useState<BlogRow[]>([]);
-  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">(
+    "all",
+  );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -415,211 +423,242 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
         </div>
       </div>
 
-      {loadError && (
-        <p role="alert" className="font-label-sm text-label-sm text-error mb-4">
-          {loadError}
-        </p>
-      )}
-
-      {loading ? (
-        <p className="font-body-md text-body-md text-slate-gray">Loading…</p>
+      {tab === "analytics" ? (
+        <AdminAnalyticsTab />
       ) : (
-        <div className="overflow-x-auto border border-cool-gray rounded-xl">
-          {tab === "contact" && (
-            <table className="w-full min-w-[680px]">
-              <thead className="bg-light-gray">
-                <tr>
-                  <th className={th}>Name</th>
-                  <th className={th}>Email</th>
-                  <th className={th}>Message</th>
-                  <th className={th}>Submitted</th>
-                </tr>
-              </thead>
-              <tbody>
-                {contact.length === 0 ? (
-                  <tr>
-                    <td className={td} colSpan={4}>No submissions yet.</td>
-                  </tr>
-                ) : (
-                  contact.map((row) => (
-                    <tr key={row.id}>
-                      <td className={td}>{row.name}</td>
-                      <td className={td}>{row.email}</td>
-                      <td className={`${td} whitespace-pre-wrap max-w-md`}>{row.message}</td>
-                      <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+        <>
+          {loadError && (
+            <p role="alert" className="font-label-sm text-label-sm text-error mb-4">
+              {loadError}
+            </p>
           )}
 
-          {tab === "reviews" && (
-            <>
-              <div className="flex gap-2 p-3 bg-light-gray border-b border-cool-gray">
-                {(["all", "pending", "approved", "rejected"] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setStatusFilter(s)}
-                    className={`h-8 px-3 rounded-lg font-label-sm text-label-sm font-semibold border capitalize ${
-                      statusFilter === s
-                        ? "bg-navy text-white border-navy"
-                        : "bg-white text-navy border-cool-gray"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-              <table className="w-full min-w-[760px]">
-                <thead className="bg-light-gray">
-                  <tr>
-                    <th className={th}>Name</th>
-                    <th className={th}>Rating</th>
-                    <th className={th}>Review</th>
-                    <th className={th}>Status</th>
-                    <th className={th}>Submitted</th>
-                    <th className={th}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shownReviews.length === 0 ? (
+          {loading ? (
+            <p className="font-body-md text-body-md text-slate-gray">Loading…</p>
+          ) : (
+            <div className="overflow-x-auto border border-cool-gray rounded-xl">
+              {tab === "contact" && (
+                <table className="w-full min-w-[680px]">
+                  <thead className="bg-light-gray">
                     <tr>
-                      <td className={td} colSpan={6}>No reviews yet.</td>
+                      <th className={th}>Name</th>
+                      <th className={th}>Email</th>
+                      <th className={th}>Message</th>
+                      <th className={th}>Submitted</th>
                     </tr>
-                  ) : (
-                    shownReviews.map((row) => (
-                      <tr key={row.id}>
-                        <td className={td}>{row.name}</td>
-                        <td className={td}><Stars value={row.rating} /></td>
-                        <td className={`${td} whitespace-pre-wrap max-w-md`}>
-                          {row.text ? row.text : <span className="text-slate-gray">No written review</span>}
-                        </td>
-                        <td className={`${td} capitalize`}>{row.status}</td>
-                        <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
-                        <td className={td}>
-                          <div className="flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() => void setReviewStatus(row.id, "approved")}
-                              disabled={row.status === "approved"}
-                              className={`${actionBtn} border-green-600 text-green-700 hover:bg-green-50 disabled:opacity-40`}
-                            >
-                              Approve
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void setReviewStatus(row.id, "rejected")}
-                              disabled={row.status === "rejected"}
-                              className={`${actionBtn} border-coral text-coral hover:bg-coral/10 disabled:opacity-40`}
-                            >
-                              Reject
-                            </button>
-                          </div>
+                  </thead>
+                  <tbody>
+                    {contact.length === 0 ? (
+                      <tr>
+                        <td className={td} colSpan={4}>
+                          No submissions yet.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </>
-          )}
+                    ) : (
+                      contact.map((row) => (
+                        <tr key={row.id}>
+                          <td className={td}>{row.name}</td>
+                          <td className={td}>{row.email}</td>
+                          <td className={`${td} whitespace-pre-wrap max-w-md`}>{row.message}</td>
+                          <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              )}
 
-          {tab === "feedback" && (
-            <table className="w-full min-w-[600px]">
-              <thead className="bg-light-gray">
-                <tr>
-                  <th className={th}>Rating</th>
-                  <th className={th}>Comment</th>
-                  <th className={th}>Tool</th>
-                  <th className={th}>Submitted</th>
-                </tr>
-              </thead>
-              <tbody>
-                {feedback.length === 0 ? (
-                  <tr>
-                    <td className={td} colSpan={4}>No feedback yet.</td>
-                  </tr>
-                ) : (
-                  feedback.map((row) => (
-                    <tr key={row.id}>
-                      <td className={td}><Stars value={row.rating} /></td>
-                      <td className={`${td} whitespace-pre-wrap max-w-md`}>
-                        {row.comment ? row.comment : <span className="text-slate-gray">No comment</span>}
-                      </td>
-                      <td className={td}>{row.tool || "—"}</td>
-                      <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+              {tab === "reviews" && (
+                <>
+                  <div className="flex gap-2 p-3 bg-light-gray border-b border-cool-gray">
+                    {(["all", "pending", "approved", "rejected"] as const).map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setStatusFilter(s)}
+                        className={`h-8 px-3 rounded-lg font-label-sm text-label-sm font-semibold border capitalize ${
+                          statusFilter === s
+                            ? "bg-navy text-white border-navy"
+                            : "bg-white text-navy border-cool-gray"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                  <table className="w-full min-w-[760px]">
+                    <thead className="bg-light-gray">
+                      <tr>
+                        <th className={th}>Name</th>
+                        <th className={th}>Rating</th>
+                        <th className={th}>Review</th>
+                        <th className={th}>Status</th>
+                        <th className={th}>Submitted</th>
+                        <th className={th}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shownReviews.length === 0 ? (
+                        <tr>
+                          <td className={td} colSpan={6}>
+                            No reviews yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        shownReviews.map((row) => (
+                          <tr key={row.id}>
+                            <td className={td}>{row.name}</td>
+                            <td className={td}>
+                              <Stars value={row.rating} />
+                            </td>
+                            <td className={`${td} whitespace-pre-wrap max-w-md`}>
+                              {row.text ? (
+                                row.text
+                              ) : (
+                                <span className="text-slate-gray">No written review</span>
+                              )}
+                            </td>
+                            <td className={`${td} capitalize`}>{row.status}</td>
+                            <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                            <td className={td}>
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => void setReviewStatus(row.id, "approved")}
+                                  disabled={row.status === "approved"}
+                                  className={`${actionBtn} border-green-600 text-green-700 hover:bg-green-50 disabled:opacity-40`}
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void setReviewStatus(row.id, "rejected")}
+                                  disabled={row.status === "rejected"}
+                                  className={`${actionBtn} border-coral text-coral hover:bg-coral/10 disabled:opacity-40`}
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </>
+              )}
+
+              {tab === "feedback" && (
+                <table className="w-full min-w-[600px]">
+                  <thead className="bg-light-gray">
+                    <tr>
+                      <th className={th}>Rating</th>
+                      <th className={th}>Comment</th>
+                      <th className={th}>Tool</th>
+                      <th className={th}>Submitted</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          )}
+                  </thead>
+                  <tbody>
+                    {feedback.length === 0 ? (
+                      <tr>
+                        <td className={td} colSpan={4}>
+                          No feedback yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      feedback.map((row) => (
+                        <tr key={row.id}>
+                          <td className={td}>
+                            <Stars value={row.rating} />
+                          </td>
+                          <td className={`${td} whitespace-pre-wrap max-w-md`}>
+                            {row.comment ? (
+                              row.comment
+                            ) : (
+                              <span className="text-slate-gray">No comment</span>
+                            )}
+                          </td>
+                          <td className={td}>{row.tool || "—"}</td>
+                          <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              )}
 
-          {tab === "bugs" && (
-            <table className="w-full min-w-[900px]">
-              <thead className="bg-light-gray">
-                <tr>
-                  <th className={th}>Name</th>
-                  <th className={th}>Email</th>
-                  <th className={th}>Title</th>
-                  <th className={th}>Description</th>
-                  <th className={th}>Device</th>
-                  <th className={th}>Screenshot</th>
-                  <th className={th}>Status</th>
-                  <th className={th}>Submitted</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bugs.length === 0 ? (
-                  <tr>
-                    <td className={td} colSpan={8}>No bug reports yet.</td>
-                  </tr>
-                ) : (
-                  bugs.map((row) => (
-                    <tr key={row.id}>
-                      <td className={td}>{row.name}</td>
-                      <td className={td}>{row.email}</td>
-                      <td className={td}>{row.title}</td>
-                      <td className={`${td} whitespace-pre-wrap max-w-sm`}>{row.description}</td>
-                      <td className={`${td} max-w-[180px] break-words`}>{row.device || "—"}</td>
-                      <td className={td}>
-                        {row.screenshot_url ? (
-                          <button
-                            type="button"
-                            onClick={() => void openScreenshot(row.screenshot_url!)}
-                            className="text-coral font-semibold hover:underline"
-                          >
-                            View
-                          </button>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className={td}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void setBugStatus(row.id, row.status === "open" ? "resolved" : "open")
-                          }
-                          className={`${actionBtn} border-cool-gray text-navy hover:bg-light-gray capitalize`}
-                        >
-                          {row.status}
-                        </button>
-                      </td>
-                      <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+              {tab === "bugs" && (
+                <table className="w-full min-w-[900px]">
+                  <thead className="bg-light-gray">
+                    <tr>
+                      <th className={th}>Name</th>
+                      <th className={th}>Email</th>
+                      <th className={th}>Title</th>
+                      <th className={th}>Description</th>
+                      <th className={th}>Device</th>
+                      <th className={th}>Screenshot</th>
+                      <th className={th}>Status</th>
+                      <th className={th}>Submitted</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          )}
+                  </thead>
+                  <tbody>
+                    {bugs.length === 0 ? (
+                      <tr>
+                        <td className={td} colSpan={8}>
+                          No bug reports yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      bugs.map((row) => (
+                        <tr key={row.id}>
+                          <td className={td}>{row.name}</td>
+                          <td className={td}>{row.email}</td>
+                          <td className={td}>{row.title}</td>
+                          <td className={`${td} whitespace-pre-wrap max-w-sm`}>
+                            {row.description}
+                          </td>
+                          <td className={`${td} max-w-[180px] break-words`}>{row.device || "—"}</td>
+                          <td className={td}>
+                            {row.screenshot_url ? (
+                              <button
+                                type="button"
+                                onClick={() => void openScreenshot(row.screenshot_url!)}
+                                className="text-coral font-semibold hover:underline"
+                              >
+                                View
+                              </button>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
+                          <td className={td}>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void setBugStatus(
+                                  row.id,
+                                  row.status === "open" ? "resolved" : "open",
+                                )
+                              }
+                              className={`${actionBtn} border-cool-gray text-navy hover:bg-light-gray capitalize`}
+                            >
+                              {row.status}
+                            </button>
+                          </td>
+                          <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              )}
 
-          {tab === "blog" && (
-            <BlogTab posts={blogPosts} onCreate={createBlogPost} onDelete={deleteBlogPost} />
+              {tab === "blog" && (
+                <BlogTab posts={blogPosts} onCreate={createBlogPost} onDelete={deleteBlogPost} />
+              )}
+            </div>
           )}
-        </div>
+        </>
       )}
     </Shell>
   );
@@ -715,7 +754,9 @@ function BlogTab({
         )}
 
         <div>
-          <label className={label} htmlFor="blog-title">Title</label>
+          <label className={label} htmlFor="blog-title">
+            Title
+          </label>
           <input
             id="blog-title"
             className={field}
@@ -744,7 +785,9 @@ function BlogTab({
         </div>
 
         <div>
-          <label className={label} htmlFor="blog-category">Category</label>
+          <label className={label} htmlFor="blog-category">
+            Category
+          </label>
           <input
             id="blog-category"
             className={field}
@@ -768,7 +811,9 @@ function BlogTab({
         </div>
 
         <div className="md:col-span-2">
-          <label className={label} htmlFor="blog-description">Short description</label>
+          <label className={label} htmlFor="blog-description">
+            Short description
+          </label>
           <textarea
             id="blog-description"
             className="w-full p-3 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 outline-none font-body-md text-body-md resize-none"
@@ -782,7 +827,10 @@ function BlogTab({
 
         <div className="md:col-span-2">
           <label className={label} htmlFor="blog-content">
-            Content <span className="text-slate-gray font-normal">(leave a blank line between paragraphs)</span>
+            Content{" "}
+            <span className="text-slate-gray font-normal">
+              (leave a blank line between paragraphs)
+            </span>
           </label>
           <textarea
             id="blog-content"
@@ -819,7 +867,9 @@ function BlogTab({
         <tbody>
           {posts.length === 0 ? (
             <tr>
-              <td className={td} colSpan={5}>No posts published from here yet.</td>
+              <td className={td} colSpan={5}>
+                No posts published from here yet.
+              </td>
             </tr>
           ) : (
             posts.map((row) => (

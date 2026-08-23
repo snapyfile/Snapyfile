@@ -24,7 +24,12 @@ function RedditIcon() {
         strokeWidth="1.4"
         strokeLinecap="round"
       />
-      <path d="M12 8.6L12.9 4.4L16 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M12 8.6L12.9 4.4L16 5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
       <circle cx="16.4" cy="5" r="1.2" fill="currentColor" />
       <circle cx="12" cy="8.6" r="1.1" fill="currentColor" />
     </svg>
@@ -155,8 +160,7 @@ export function SiteFooter() {
                   rel="noopener noreferrer"
                   className={socialLinkClass}
                 >
-                  <XIcon />
-                  X
+                  <XIcon />X
                 </a>
               </li>
               <li>

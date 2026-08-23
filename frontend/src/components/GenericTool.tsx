@@ -1,7 +1,17 @@
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { ProcessingPanel } from "./ProcessingPanel";
 import { Link } from "@tanstack/react-router";
 import { playDownloadSound } from "../lib/download-sound";
+import { logUsageEvent, slugFromEndpoint } from "../lib/usage-tracking";
+import { parseApiError } from "../lib/api-error";
 
 const MAX_SIZE_BYTES = 25 * 1024 * 1024;
 
@@ -64,6 +74,12 @@ export function GenericTool({
   const [formValues, setFormValues] = useState<Record<string, string>>({});
 
   const acceptLabel = acceptExt.map((e) => e.toUpperCase().replace(".", "")).join(", ");
+  const toolSlug = slugFromEndpoint(endpoint);
+
+  useEffect(() => {
+    logUsageEvent("tool_click", toolSlug);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function resetOutput() {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
@@ -93,6 +109,7 @@ export function GenericTool({
       return;
     }
     setFile(f);
+    logUsageEvent("file_upload", toolSlug);
   }
 
   function onInputChange(e: ChangeEvent<HTMLInputElement>) {
@@ -161,21 +178,7 @@ export function GenericTool({
     try {
       const res = await fetch(endpoint, { method: "POST", body: fd });
       if (!res.ok) {
-        let msg = `Request failed (${res.status}).`;
-        try {
-          const text = await res.text();
-          if (text) {
-            try {
-              const j = JSON.parse(text);
-              msg = j.error || j.message || j.detail || text.slice(0, 200);
-            } catch {
-              msg = text.slice(0, 200);
-            }
-          }
-        } catch {
-          /* ignore */
-        }
-        throw new Error(msg);
+        throw new Error(await parseApiError(res));
       }
       const blob = await res.blob();
       const typedBlob =
@@ -189,6 +192,7 @@ export function GenericTool({
       setDownloadUrl(url);
       setDownloadName(`${base}.${ext}`);
       setStatus("done");
+      logUsageEvent("file_conversion", toolSlug);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
       setError(message);
@@ -236,16 +240,18 @@ export function GenericTool({
             }`}
           >
             <div className="w-16 h-16 bg-white border border-cool-gray rounded-full flex items-center justify-center mb-md">
-              <span className="material-symbols-outlined text-coral" style={{ fontSize: 36 }} aria-hidden="true">
+              <span
+                className="material-symbols-outlined text-coral"
+                style={{ fontSize: 36 }}
+                aria-hidden="true"
+              >
                 {icon}
               </span>
             </div>
             <h3 className="font-headline-md text-headline-md text-navy mb-xs">
               {uploadHeadline ?? `Drop your ${acceptLabel} file here`}
             </h3>
-            <p className="font-body-md text-body-md text-slate-gray">
-              or click to browse
-            </p>
+            <p className="font-body-md text-body-md text-slate-gray">or click to browse</p>
             <input
               ref={inputRef}
               type="file"
@@ -259,7 +265,9 @@ export function GenericTool({
             <div className="mb-md p-md bg-white border border-cool-gray rounded-xl flex items-center justify-between gap-md">
               <div className="flex items-center gap-md min-w-0">
                 <div className="w-10 h-10 bg-coral/10 text-coral rounded flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined" aria-hidden="true">{icon}</span>
+                  <span className="material-symbols-outlined" aria-hidden="true">
+                    {icon}
+                  </span>
                 </div>
                 <div className="min-w-0">
                   <p className="font-label-md text-label-md text-navy truncate">{file.name}</p>
@@ -293,7 +301,11 @@ export function GenericTool({
             role="alert"
             className="mt-md p-md rounded-lg bg-coral/10 text-navy border border-coral/30 flex items-start gap-xs"
           >
-            <span className="material-symbols-outlined text-coral" style={{ fontSize: 20 }} aria-hidden="true">
+            <span
+              className="material-symbols-outlined text-coral"
+              style={{ fontSize: 20 }}
+              aria-hidden="true"
+            >
               error
             </span>
             <p className="font-body-md text-body-md">{error}</p>
@@ -323,16 +335,23 @@ export function GenericTool({
           {status === "done" && downloadUrl && (
             <div className="w-full flex flex-col items-center gap-md">
               <div className="flex items-center gap-xs text-green-600 font-label-md text-label-md">
-                <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  check_circle
+                </span>
                 Done!
               </div>
               <a
                 href={downloadUrl}
                 download={downloadName}
-                onClick={playDownloadSound}
+                onClick={() => {
+                  playDownloadSound();
+                  logUsageEvent("file_download", toolSlug);
+                }}
                 className="w-full md:w-72 bg-coral text-white h-[56px] rounded-lg font-label-md text-label-md font-semibold shadow-sm hover:bg-coral-hover active:scale-95 transition-all flex items-center justify-center gap-xs"
               >
-                <span className="material-symbols-outlined" aria-hidden="true">download</span>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  download
+                </span>
                 Download result
               </a>
               <button
@@ -358,9 +377,18 @@ export function GenericTool({
 
 function Spinner() {
   return (
-    <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <svg
+      className="animate-spin h-5 w-5 text-white"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      />
     </svg>
   );
 }
@@ -384,7 +412,10 @@ export function TextField({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="block font-label-md text-label-md font-semibold text-navy mb-2">
+      <label
+        htmlFor={name}
+        className="block font-label-md text-label-md font-semibold text-navy mb-2"
+      >
         {label}
       </label>
       <input
@@ -414,7 +445,10 @@ export function SelectField({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="block font-label-md text-label-md font-semibold text-navy mb-2">
+      <label
+        htmlFor={name}
+        className="block font-label-md text-label-md font-semibold text-navy mb-2"
+      >
         {label}
       </label>
       <select

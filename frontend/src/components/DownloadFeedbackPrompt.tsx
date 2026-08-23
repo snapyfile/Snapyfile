@@ -29,12 +29,15 @@ export function DownloadFeedbackPrompt() {
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const clearTimer = useCallback((ref: React.MutableRefObject<ReturnType<typeof setTimeout> | null>) => {
-    if (ref.current) {
-      clearTimeout(ref.current);
-      ref.current = null;
-    }
-  }, []);
+  const clearTimer = useCallback(
+    (ref: React.MutableRefObject<ReturnType<typeof setTimeout> | null>) => {
+      if (ref.current) {
+        clearTimeout(ref.current);
+        ref.current = null;
+      }
+    },
+    [],
+  );
 
   const close = useCallback(() => {
     clearTimer(dismissTimer);
@@ -116,21 +119,34 @@ export function DownloadFeedbackPrompt() {
 
         {done ? (
           <div className="flex items-center gap-2 pr-6 py-1">
-            <span className="material-symbols-outlined text-coral" style={{ fontSize: 26 }} aria-hidden="true">
+            <span
+              className="material-symbols-outlined text-coral"
+              style={{ fontSize: 26 }}
+              aria-hidden="true"
+            >
               check_circle
             </span>
-            <p className="font-label-md text-label-md text-navy font-semibold">Thanks for the feedback!</p>
+            <p className="font-label-md text-label-md text-navy font-semibold">
+              Thanks for the feedback!
+            </p>
           </div>
         ) : (
           <div className="flex flex-col gap-2.5 pr-5">
             <div>
-              <p className="font-label-md text-label-md text-navy font-semibold">Download complete</p>
+              <p className="font-label-md text-label-md text-navy font-semibold">
+                Download complete
+              </p>
               <p className="font-label-sm text-label-sm text-slate-gray">
                 How did it go? <span className="text-slate-gray/80">(optional)</span>
               </p>
             </div>
 
-            <StarRating value={rating} onChange={setRating} size={24} label="Rate your experience" />
+            <StarRating
+              value={rating}
+              onChange={setRating}
+              size={24}
+              label="Rate your experience"
+            />
 
             {error && (
               <p role="alert" className="font-label-sm text-label-sm text-error">

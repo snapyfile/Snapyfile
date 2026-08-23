@@ -18,11 +18,11 @@ export const Route = createFileRoute("/_site/tools/compress-image")({
         <SelectField
           name="quality"
           label="Compression level"
-          defaultValue="medium"
+          defaultValue="60"
           options={[
-            { value: "low", label: "Low (smallest file)" },
-            { value: "medium", label: "Medium (recommended)" },
-            { value: "high", label: "High (best quality)" },
+            { value: "40", label: "Low (smallest file)" },
+            { value: "60", label: "Medium (recommended)" },
+            { value: "80", label: "High (best quality)" },
           ]}
         />
       }

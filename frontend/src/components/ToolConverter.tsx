@@ -1,7 +1,9 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { ProcessingPanel } from "./ProcessingPanel";
 import type { ToolConfig } from "../lib/tools";
 import { playDownloadSound } from "../lib/download-sound";
+import { logUsageEvent } from "../lib/usage-tracking";
+import { parseApiError } from "../lib/api-error";
 
 const MAX_SIZE_BYTES = 25 * 1024 * 1024;
 
@@ -27,6 +29,11 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
   const [downloadName, setDownloadName] = useState<string>("");
   const [isDragging, setIsDragging] = useState(false);
 
+  useEffect(() => {
+    logUsageEvent("tool_click", tool.slug);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tool.slug]);
+
   const acceptCopy = tool.acceptExt.join(", ");
 
   function resetOutput() {
@@ -44,9 +51,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
 
     if (!hasAllowedExtension(f.name, tool.acceptExt)) {
       setFile(null);
-      setError(
-        `That file type isn't supported. Please upload a ${acceptCopy} file.`,
-      );
+      setError(`That file type isn't supported. Please upload a ${acceptCopy} file.`);
       return;
     }
     if (f.size > MAX_SIZE_BYTES) {
@@ -55,6 +60,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
       return;
     }
     setFile(f);
+    logUsageEvent("file_upload", tool.slug);
   }
 
   function onInputChange(e: ChangeEvent<HTMLInputElement>) {
@@ -98,14 +104,7 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
       fd.append("file", file, file.name);
       const res = await fetch(tool.endpoint, { method: "POST", body: fd });
       if (!res.ok) {
-        let msg = `Conversion failed (${res.status}).`;
-        try {
-          const text = await res.text();
-          if (text) msg = `Conversion failed: ${text.slice(0, 200)}`;
-        } catch {
-          // ignore
-        }
-        throw new Error(msg);
+        throw new Error(await parseApiError(res, "Conversion failed"));
       }
       const blob = await res.blob();
       const typedBlob =
@@ -117,11 +116,10 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
       setDownloadUrl(url);
       setDownloadName(`${base}.${tool.outputExt}`);
       setStatus("done");
+      logUsageEvent("file_conversion", tool.slug);
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again.";
+        err instanceof Error ? err.message : "Something went wrong. Please try again.";
       setError(message);
       setStatus("error");
     }
@@ -138,20 +136,24 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
           onDragEnter={onDragOver}
           onDragLeave={onDragLeave}
           className={`upload-dashed rounded-xl p-xl flex flex-col items-center justify-center cursor-pointer transition-all mb-md text-center ${
-            isDragging ? "bg-primary/5 scale-[1.01]" : "bg-surface-container-low hover:bg-surface-container"
+            isDragging
+              ? "bg-primary/5 scale-[1.01]"
+              : "bg-surface-container-low hover:bg-surface-container"
           }`}
         >
           <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-md">
-            <span className="material-symbols-outlined text-primary" style={{ fontSize: 40 }} aria-hidden="true">
+            <span
+              className="material-symbols-outlined text-primary"
+              style={{ fontSize: 40 }}
+              aria-hidden="true"
+            >
               {tool.icon}
             </span>
           </div>
           <h3 className="font-headline-md text-headline-md text-on-surface mb-xs">
             Drop your {acceptCopy} file here
           </h3>
-          <p className="text-body-md text-on-surface-variant">
-            or click to browse
-          </p>
+          <p className="text-body-md text-on-surface-variant">or click to browse</p>
           <input
             ref={inputRef}
             type="file"
@@ -164,7 +166,9 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
         <div className="mb-md p-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-soft flex items-center justify-between gap-md">
           <div className="flex items-center gap-md min-w-0">
             <div className="w-10 h-10 bg-surface-container-high rounded flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-secondary" aria-hidden="true">draft</span>
+              <span className="material-symbols-outlined text-secondary" aria-hidden="true">
+                draft
+              </span>
             </div>
             <div className="min-w-0">
               <p className="font-label-md text-label-md text-on-surface truncate">{file.name}</p>
@@ -240,16 +244,23 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
         {status === "done" && downloadUrl && (
           <div className="w-full flex flex-col items-center gap-md">
             <div className="flex items-center gap-xs text-green-600 font-label-md text-label-md">
-              <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                check_circle
+              </span>
               Conversion complete!
             </div>
             <a
               href={downloadUrl}
               download={downloadName}
-              onClick={playDownloadSound}
+              onClick={() => {
+                playDownloadSound();
+                logUsageEvent("file_download", tool.slug);
+              }}
               className="w-full md:w-64 bg-green-600 text-white h-[56px] rounded-lg font-label-md text-label-md font-bold shadow-lg hover:bg-green-700 active:scale-95 transition-all flex items-center justify-center gap-xs"
             >
-              <span className="material-symbols-outlined" aria-hidden="true">download</span>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                download
+              </span>
               Download result
             </a>
             <button
