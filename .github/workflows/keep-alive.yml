@@ -27,4 +27,4 @@ jobs:
       - name: Ping backend health endpoint
         run: |
           curl -s -o /dev/null -w "Backend responded: %{http_code}\n" \
-            https://snapyfilerender.onrender.com/api/health
+            https://snapyfile-backend.onrender.com/api/health
