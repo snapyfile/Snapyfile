@@ -427,9 +427,7 @@ def pdf_to_word(input_path: str, output_path: str) -> str:
         except Exception:
             pass  # fall through to the pdf2docx pipeline below
 
-    from flask import logging
-from flask import logging
-from pdf2docx import Converter
+    from pdf2docx import Converter
 
     cv = Converter(input_path)
     try:
