@@ -332,7 +332,67 @@ def _fix_malformed_nested_hyperlinks(docx_path: str) -> None:
         doc.save(docx_path)
 
 
+def _adobe_pdf_to_word(input_path: str, output_path: str) -> str:
+    """Convert PDF -> DOCX using Adobe's PDF Services API (real Acrobat
+    engine in the cloud, not a heuristic reconstruction) when credentials
+    are configured. Requires two environment variables:
+        ADOBE_CLIENT_ID
+        ADOBE_CLIENT_SECRET
+    Free tier: 500 document transactions/month. Raises on any failure
+    (missing credentials, network error, quota exhausted, etc.) rather
+    than silently returning nothing - the caller (pdf_to_word) is
+    responsible for catching that and falling back to the in-house
+    pipeline, exactly like the experimental engine's own fallback above."""
+    from adobe.pdfservices.operation.auth.service_principal_credentials import ServicePrincipalCredentials
+    from adobe.pdfservices.operation.pdf_services import PDFServices
+    from adobe.pdfservices.operation.pdf_services_media_type import PDFServicesMediaType
+    from adobe.pdfservices.operation.pdfjobs.jobs.export_pdf_job import ExportPDFJob
+    from adobe.pdfservices.operation.pdfjobs.params.export_pdf.export_pdf_params import ExportPDFParams
+    from adobe.pdfservices.operation.pdfjobs.params.export_pdf.export_pdf_target_format import ExportPDFTargetFormat
+    from adobe.pdfservices.operation.pdfjobs.result.export_pdf_result import ExportPDFResult
+
+    client_id = os.environ.get("ADOBE_CLIENT_ID")
+    client_secret = os.environ.get("ADOBE_CLIENT_SECRET")
+    if not client_id or not client_secret:
+        raise RuntimeError("Adobe PDF Services credentials not configured (ADOBE_CLIENT_ID / ADOBE_CLIENT_SECRET).")
+
+    with open(input_path, "rb") as f:
+        input_stream = f.read()
+
+    credentials = ServicePrincipalCredentials(client_id=client_id, client_secret=client_secret)
+    pdf_services = PDFServices(credentials=credentials)
+
+    input_asset = pdf_services.upload(input_stream=input_stream, mime_type=PDFServicesMediaType.PDF)
+    export_pdf_params = ExportPDFParams(target_format=ExportPDFTargetFormat.DOCX)
+    export_pdf_job = ExportPDFJob(input_asset=input_asset, export_pdf_params=export_pdf_params)
+
+    location = pdf_services.submit(export_pdf_job)
+    pdf_services_response = pdf_services.get_job_result(location, ExportPDFResult)
+
+    result_asset = pdf_services_response.get_result().get_asset()
+    stream_asset = pdf_services.get_content(result_asset)
+
+    with open(output_path, "wb") as f:
+        f.write(stream_asset.get_input_stream())
+
+    return output_path
+
+
 def pdf_to_word(input_path: str, output_path: str) -> str:
+    # --- Adobe PDF Services API (real Acrobat conversion engine) ---
+    # Highest priority when configured: this is Adobe's own conversion
+    # engine, not a heuristic reconstruction, so it should be the most
+    # accurate option available whenever credentials + quota allow it.
+    # Free tier is 500 documents/month - on any failure (no credentials
+    # set, network error, or the free quota being exhausted for the
+    # month), this falls straight through to the existing pipeline below
+    # rather than failing the request, so running out of free Adobe
+    # transactions degrades gracefully instead of breaking conversions.
+    try:
+        return _adobe_pdf_to_word(input_path, output_path)
+    except Exception:
+        pass  # fall through to the in-house pipeline below
+
     # --- Experimental in-house layout engine (region_segmentation.py +
     # table_detection.py + document_model.py + docx_serializer.py) ---
     # Strictly opt-in: only runs when PDF_ENGINE_EXPERIMENTAL=1 is set in
