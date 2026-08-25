@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import logging
 
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -390,9 +391,8 @@ def pdf_to_word(input_path: str, output_path: str) -> str:
     # transactions degrades gracefully instead of breaking conversions.
     try:
         return _adobe_pdf_to_word(input_path, output_path)
-    except Exception:
-        pass  # fall through to the in-house pipeline below
-
+    except Exception as e:
+        logging.exception("Adobe PDF Services failed, falling back to pdf2docx")
     # --- Experimental in-house layout engine (region_segmentation.py +
     # table_detection.py + document_model.py + docx_serializer.py) ---
     # Strictly opt-in: only runs when PDF_ENGINE_EXPERIMENTAL=1 is set in
@@ -427,7 +427,9 @@ def pdf_to_word(input_path: str, output_path: str) -> str:
         except Exception:
             pass  # fall through to the pdf2docx pipeline below
 
-    from pdf2docx import Converter
+    from flask import logging
+from flask import logging
+from pdf2docx import Converter
 
     cv = Converter(input_path)
     try:
