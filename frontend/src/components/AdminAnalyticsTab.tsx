@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ALL_TOOLS } from "../lib/tools";
+import { getErrorMessage } from "../lib/format-error";
 
 type UsageEventRow = {
   event_type: "tool_click" | "file_upload" | "file_conversion" | "file_download";
@@ -14,10 +15,6 @@ const TOOL_TITLES: Record<string, string> = Object.fromEntries(
   ALL_TOOLS.map((t) => [t.slug, t.title]),
 );
 
-/** Bound how much history we pull in one go. A young site's full history
- * fits comfortably under this; if usage_events grows very large over time,
- * this cap (and the 20k row limit below) keeps the dashboard responsive
- * without needing server-side aggregation yet. */
 const HISTORY_DAYS = 400;
 const ROW_LIMIT = 20000;
 
@@ -86,19 +83,38 @@ function fmtPeriodLabel(key: string, period: Period) {
   return new Date(key).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-const th = "text-left px-3 py-2 font-label-md text-label-md text-navy font-semibold";
-const td = "px-3 py-2 align-top font-body-md text-body-md text-navy border-t border-cool-gray";
+const th = "text-left px-3 py-2 font-label-md text-label-md text-on-surface font-semibold";
+const td =
+  "px-3 py-2 align-top font-body-md text-body-md text-on-surface border-t border-outline-variant";
 
 function Bar({ label, value, max }: { label: string; value: number; max: number }) {
   const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
   return (
     <div className="flex items-center gap-3">
-      <span className="w-20 shrink-0 font-label-sm text-label-sm text-slate-gray">{label}</span>
-      <div className="flex-1 h-6 bg-light-gray rounded-md overflow-hidden">
-        <div className="h-full bg-coral rounded-md transition-all" style={{ width: `${pct}%` }} />
+      <span className="w-20 shrink-0 font-label-sm text-label-sm text-on-surface-variant">
+        {label}
+      </span>
+      <div className="flex-1 h-6 bg-surface-container-low rounded-md overflow-hidden">
+        <div className="h-full bg-primary rounded-md transition-all" style={{ width: `${pct}%` }} />
       </div>
-      <span className="w-12 shrink-0 text-right font-label-sm text-label-sm text-navy">
+      <span className="w-12 shrink-0 text-right font-label-sm text-label-sm text-on-surface">
         {value}
+      </span>
+    </div>
+  );
+}
+
+function StatCard({ label, value, icon }: { label: string; value: number; icon: string }) {
+  return (
+    <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-outline-variant flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+          {label}
+        </span>
+        <span className="material-symbols-outlined text-primary text-[20px]">{icon}</span>
+      </div>
+      <span className="font-headline-lg text-headline-lg text-on-surface">
+        {value.toLocaleString()}
       </span>
     </div>
   );
@@ -129,9 +145,9 @@ export function AdminAnalyticsTab() {
       } catch (err) {
         console.error("Failed to load usage events:", err);
         if (!cancelled) {
-          const detail = err instanceof Error ? err.message : String(err);
+          const detail = getErrorMessage(err);
           setLoadError(
-            `Couldn't load usage analytics (${detail}). If this says the "usage_events" table or relation doesn't exist, the database migration hasn't been run yet in Supabase — see supabase/migrations/20260821000000_add_usage_events.sql.`,
+            `Couldn't load usage analytics (${detail}). If this says the "usage_events" table or relation doesn't exist, the database migration hasn't been run yet in Supabase.`,
           );
         }
       } finally {
@@ -146,9 +162,6 @@ export function AdminAnalyticsTab() {
 
   const periodBuckets = useMemo(() => groupByPeriod(events, period), [events, period]);
   const periodBucketsShown = useMemo(() => {
-    // Cap how many bars render at once so "day" view (up to 400 potential
-    // days) doesn't produce an unreadably long list -- most recent slice
-    // per period is what's actually useful to scan visually.
     const limit = period === "day" ? 30 : period === "month" ? 12 : 10;
     return periodBuckets.slice(-limit);
   }, [periodBuckets, period]);
@@ -174,12 +187,12 @@ export function AdminAnalyticsTab() {
   );
 
   if (loading) {
-    return <p className="font-body-md text-body-md text-slate-gray p-4">Loading analytics…</p>;
+    return <p className="font-body-md text-body-md text-on-surface-variant">Loading analytics…</p>;
   }
 
   if (loadError) {
     return (
-      <p role="alert" className="font-label-sm text-label-sm text-error p-4">
+      <p role="alert" className="font-label-sm text-label-sm text-error">
         {loadError}
       </p>
     );
@@ -187,47 +200,45 @@ export function AdminAnalyticsTab() {
 
   if (events.length === 0) {
     return (
-      <p className="font-body-md text-body-md text-slate-gray p-4">
+      <p className="font-body-md text-body-md text-on-surface-variant">
         No usage data yet. This fills in as people use the site's tools.
       </p>
     );
   }
 
   return (
-    <div className="p-4 flex flex-col gap-8">
-      {/* Summary totals */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {[
-          { label: "Tool opens", value: totals.clicks },
-          { label: "Files uploaded", value: totals.uploads },
-          { label: "Conversions completed", value: totals.conversions },
-          { label: "Downloads", value: totals.downloads },
-        ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-cool-gray bg-light-gray p-4">
-            <p className="font-label-sm text-label-sm text-slate-gray">{s.label}</p>
-            <p className="font-display-sm text-display-sm text-navy font-bold">{s.value}</p>
-          </div>
-        ))}
+    <div className="flex flex-col gap-8">
+      <div>
+        <h1 className="font-headline-lg text-headline-lg text-on-surface">Dashboard</h1>
+        <p className="font-body-md text-body-md text-on-surface-variant mt-1">
+          Last {HISTORY_DAYS} days of activity across every tool.
+        </p>
       </div>
-      <p className="font-label-sm text-label-sm text-slate-gray -mt-4">
-        Last {HISTORY_DAYS} days of activity. "Conversions completed" is the most reliable measure
-        of real usage per tool (a click or upload doesn't guarantee someone finished the job).
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatCard label="Tool opens" value={totals.clicks} icon="open_in_new" />
+        <StatCard label="Files uploaded" value={totals.uploads} icon="upload_file" />
+        <StatCard label="Conversions" value={totals.conversions} icon="autorenew" />
+        <StatCard label="Downloads" value={totals.downloads} icon="download" />
+      </div>
+      <p className="font-label-sm text-label-sm text-on-surface-variant -mt-4">
+        "Conversions completed" is the most reliable measure of real usage per tool (a click or
+        upload doesn't guarantee someone finished the job).
       </p>
 
-      {/* Day / Month / Year toggle */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-label-lg text-label-lg text-navy font-semibold">
-            Activity over time
-          </h2>
-          <div className="flex gap-1 rounded-lg border border-cool-gray p-1">
+      <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-headline-md text-headline-md text-on-surface">Activity over time</h2>
+          <div className="flex gap-1 rounded-lg border border-outline-variant p-1">
             {(["day", "month", "year"] as Period[]).map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => setPeriod(p)}
                 className={`px-3 h-8 rounded-md font-label-sm text-label-sm font-semibold capitalize transition-colors ${
-                  period === p ? "bg-coral text-white" : "text-navy hover:bg-light-gray"
+                  period === p
+                    ? "bg-primary text-on-primary"
+                    : "text-on-surface hover:bg-surface-container-high"
                 }`}
               >
                 {p}ly
@@ -242,15 +253,13 @@ export function AdminAnalyticsTab() {
         </div>
       </div>
 
-      {/* Most active hour */}
-      <div>
-        <h2 className="font-label-lg text-label-lg text-navy font-semibold mb-1">
+      <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+        <h2 className="font-headline-md text-headline-md text-on-surface mb-1">
           When your users are most active
         </h2>
-        <p className="font-label-sm text-label-sm text-slate-gray mb-3">
-          Peak hour: <span className="font-semibold text-navy">{fmtHour(peakHour)}</span> (shown in
-          your browser's local time zone — the time zone most of your admin team is likely viewing
-          this from).
+        <p className="font-label-sm text-label-sm text-on-surface-variant mb-4">
+          Peak hour: <span className="font-semibold text-on-surface">{fmtHour(peakHour)}</span>{" "}
+          (your browser's local time zone).
         </p>
         <div className="flex items-end gap-1 h-32">
           {hourly.map((count, h) => (
@@ -260,23 +269,24 @@ export function AdminAnalyticsTab() {
               title={`${fmtHour(h)}: ${count}`}
             >
               <div
-                className={`w-full rounded-t-sm transition-all ${h === peakHour ? "bg-coral" : "bg-cool-gray"}`}
+                className={`w-full rounded-t-sm transition-all ${h === peakHour ? "bg-primary" : "bg-surface-container-high"}`}
                 style={{ height: `${Math.max(4, Math.round((count / hourlyMax) * 100))}%` }}
               />
               {h % 3 === 0 && (
-                <span className="font-label-sm text-[10px] text-slate-gray">{fmtHour(h)}</span>
+                <span className="font-label-sm text-[10px] text-on-surface-variant">
+                  {fmtHour(h)}
+                </span>
               )}
             </div>
           ))}
         </div>
       </div>
 
-      {/* Per-tool breakdown */}
       <div>
-        <h2 className="font-label-lg text-label-lg text-navy font-semibold mb-3">Usage by tool</h2>
-        <div className="overflow-x-auto border border-cool-gray rounded-xl">
+        <h2 className="font-headline-md text-headline-md text-on-surface mb-3">Usage by tool</h2>
+        <div className="overflow-x-auto bg-surface-container-lowest border border-outline-variant rounded-xl">
           <table className="w-full min-w-[560px]">
-            <thead className="bg-light-gray">
+            <thead className="bg-surface-container-low">
               <tr>
                 <th className={th}>Tool</th>
                 <th className={th}>Opens</th>

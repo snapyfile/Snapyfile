@@ -7,12 +7,19 @@ export type BlogPost = {
   readingTime: string;
   category: string;
   icon: string;
+  /** Cover image shown on the blog index card and at the top of the article. */
+  imageUrl?: string;
   /** The primary SnapyFile tool this article should drive users to. */
   primaryTool?: { slug: string; label: string };
+  /** Other tools worth linking to from this article, shown as a list. */
+  relatedTools?: { slug: string; label: string }[];
   faqs?: { q: string; a: string }[];
   /** Paragraphs and headings that make up the article body. Inline tool
-   * links use {{tool:slug|label}} syntax, rendered by the article page. */
-  body: { heading?: string; paragraphs: string[]; bullets?: string[] }[];
+   * links use {{tool:slug|label}} syntax; inline **bold**, *italic*, and
+   * __underline__ are also supported. `headingSize` picks between a large
+   * (h2, "lg") and small (h3, "sm") heading; defaults to "lg". Rendered
+   * by the article page. */
+  body: { heading?: string; headingSize?: "lg" | "sm"; paragraphs: string[]; bullets?: string[] }[];
 };
 
 export const BLOG_POSTS: BlogPost[] = [
@@ -242,6 +249,7 @@ export const BLOG_POSTS: BlogPost[] = [
     readingTime: "3 min read",
     category: "Guides",
     icon: "content_cut",
+    primaryTool: { slug: "split-pdf", label: "Split PDF" },
     faqs: [
       {
         q: "Can I extract more than one page range at once?",
@@ -285,6 +293,7 @@ export const BLOG_POSTS: BlogPost[] = [
     readingTime: "5 min read",
     category: "Security",
     icon: "shield",
+    primaryTool: { slug: "protect-pdf", label: "Protect PDF" },
     faqs: [
       {
         q: "Does SnapyFile store my files after processing?",
@@ -362,8 +371,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "compress-pdf-on-android",
     title: "How to Compress a PDF on Android",
-    description:
-      "Shrinking a PDF from your phone, no desktop and no app install required.",
+    description: "Shrinking a PDF from your phone, no desktop and no app install required.",
     date: "2026-08-12",
     readingTime: "3 min read",
     category: "Guides",
@@ -536,8 +544,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "how-to-remove-pages-from-pdf",
     title: "How to Remove Pages From a PDF",
-    description:
-      "Delete the pages you don't need and keep everything else as one clean document.",
+    description: "Delete the pages you don't need and keep everything else as one clean document.",
     date: "2026-08-12",
     readingTime: "3 min read",
     category: "Guides",

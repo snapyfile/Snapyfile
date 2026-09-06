@@ -2,11 +2,13 @@ import { Outlet, createFileRoute, useRouterState } from "@tanstack/react-router"
 import { Suspense, lazy, useEffect } from "react";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
+import { MaintenanceBanner } from "../components/MaintenanceBanner";
 import { DecorBackground } from "../components/DecorBackground";
 import { DownloadFeedbackPrompt } from "../components/DownloadFeedbackPrompt";
 import { startKeepAlive } from "../lib/keep-alive";
 import { ToolFaqSection } from "../components/ToolFaqSection";
 import { RelatedTools } from "../components/RelatedTools";
+import { RelatedArticles } from "../components/RelatedArticles";
 
 // Heavy, below-the-fold SEO copy for tool pages, loaded only when a tool page renders.
 const ToolSeoContent = lazy(() =>
@@ -34,6 +36,7 @@ function SiteLayout() {
           "radial-gradient(circle at top right, rgba(255, 218, 215, 0.4) 0%, rgba(248, 249, 255, 1) 50%)",
       }}
     >
+      <MaintenanceBanner />
       <SiteHeader />
       <main className="flex-grow w-full relative isolate">
         <DecorBackground />
@@ -45,6 +48,7 @@ function SiteLayout() {
               <ToolSeoContent slug={toolSlug} />
             </Suspense>
             <RelatedTools slug={toolSlug} />
+            <RelatedArticles slug={toolSlug} />
           </>
         )}
       </main>
@@ -53,5 +57,3 @@ function SiteLayout() {
     </div>
   );
 }
-
-

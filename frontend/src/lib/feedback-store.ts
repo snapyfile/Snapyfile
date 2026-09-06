@@ -38,9 +38,7 @@ export type BugReport = {
 
 export type ValidationErrors = Record<string, string>;
 
-export type SubmitResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; errors: ValidationErrors };
+export type SubmitResult<T> = { ok: true; data: T } | { ok: false; errors: ValidationErrors };
 
 export const REVIEWS_UPDATED_EVENT = "snapyfile:reviews-updated";
 
@@ -65,7 +63,8 @@ function requiredText(
 ) {
   const v = value.trim();
   if (!v) errors[field] = `${label} is required.`;
-  else if (min > 0 && v.length < min) errors[field] = `${label} must be at least ${min} characters.`;
+  else if (min > 0 && v.length < min)
+    errors[field] = `${label} must be at least ${min} characters.`;
   else if (v.length > max) errors[field] = `${label} is too long.`;
 }
 
@@ -115,20 +114,21 @@ export async function submitReview(input: {
   const createdAt = new Date().toISOString();
 
   try {
-    // Note: we deliberately don't chain .select() after this insert. A freshly
-    // inserted review has status "pending", and the "Anyone can read approved
-    // reviews" policy only allows reading rows with status "approved" — so
-    // asking PostgREST to return the inserted row (which requires a SELECT
-    // check under RLS, not just an INSERT check) would always fail RLS and
-    // surface as a spurious "couldn't save" error even though the insert
-    // itself succeeded. We don't need the row back for the UI, so we just
-    // check `error` and build the confirmation data from the input we already
-    // have.
+    // Note: we deliberately don't chain .select() after this insert. A
+    // BEFORE INSERT trigger (reviews_apply_default_status) sets this row's
+    // status server-side based on the site's "require review approval"
+    // setting -- it'll be "pending" or "approved" depending on that
+    // setting, and we don't know which from here. The "Anyone can read
+    // approved reviews" policy only allows reading approved rows, so
+    // asking PostgREST to return the inserted row (a SELECT check under
+    // RLS, not just an INSERT check) could fail RLS even though the insert
+    // itself succeeded, and surface as a spurious "couldn't save" error.
+    // We don't need the row back for the UI, so we just check `error` and
+    // build the confirmation data from the input we already have.
     const { error } = await supabase.from("reviews").insert({
       name: input.name.trim(),
       rating: input.rating,
       text: text || null,
-      status: "pending",
     });
 
     if (error) {
@@ -217,7 +217,12 @@ export async function submitFeedback(input: {
 /* -------------------------------- bug reports ---------------------------- */
 
 async function uploadScreenshot(file: File): Promise<string | null> {
-  const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+  const ext =
+    file.name
+      .split(".")
+      .pop()
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/g, "") || "png";
   const path = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
   try {
     const { error } = await supabase.storage.from("bug-screenshots").upload(path, file, {
@@ -225,12 +230,14 @@ async function uploadScreenshot(file: File): Promise<string | null> {
       upsert: false,
     });
     if (error) {
-      if (isBrowser()) console.error("Bug screenshot upload failed (report still saves without it):", error);
+      if (isBrowser())
+        console.error("Bug screenshot upload failed (report still saves without it):", error);
       return null;
     }
     return path;
   } catch (err) {
-    if (isBrowser()) console.error("Bug screenshot upload failed (report still saves without it):", err);
+    if (isBrowser())
+      console.error("Bug screenshot upload failed (report still saves without it):", err);
     return null;
   }
 }

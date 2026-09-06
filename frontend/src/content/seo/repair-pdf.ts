@@ -3,7 +3,8 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const repairPdf: ToolSeo = {
   slug: "repair-pdf",
   seoTitle: "Repair Corrupted PDF Files Online | SnapyFile",
-  metaDescription: "Fix damaged, corrupted, or unopenable PDF files online. Recover pages and content in seconds and download a clean, working PDF.",
+  metaDescription:
+    "Fix damaged, corrupted, or unopenable PDF files online. Recover pages and content in seconds and download a clean, working PDF.",
   intro: [
     "SnapyFile's repair tool rescues PDF files that won't open, show error messages, or display broken pages after a bad download, failed export, or storage glitch. Upload the damaged file and the tool rebuilds its internal structure, recovering as much content as possible into a fresh, standards-compliant PDF.",
     "It's built for anyone who has hit a corrupted attachment before a deadline: students, office workers, freelancers, and businesses relying on PDFs for contracts, reports, or coursework. No installation or technical knowledge is needed, just an upload and a download of the repaired file.",
@@ -35,19 +36,44 @@ export const repairPdf: ToolSeo = {
     "Repairing a scanned contract that failed to save correctly",
     "Fixing PDFs corrupted during email transfer",
   ],
-  formats: [
-    { input: "Corrupted PDF", output: "Repaired PDF" },
-  ],
+  formats: [{ input: "Corrupted PDF", output: "Repaired PDF" }],
   faqs: [
-    { q: "What causes a PDF to become corrupted?", a: "Interrupted downloads, incomplete uploads, software crashes, or storage errors can all damage a PDF's internal structure." },
-    { q: "Can every corrupted PDF be repaired?", a: "Most structural issues can be fixed, but files with severe data loss may only be partially recoverable." },
-    { q: "Will repairing change the content of my document?", a: "No, the tool only rebuilds the file structure and does not alter text or images intentionally." },
-    { q: "Is there a file size limit?", a: "Very large files may take longer to process, but most everyday PDFs are handled quickly." },
-    { q: "Do I need to install any software?", a: "No, everything runs in your browser through the SnapyFile website." },
-    { q: "What happens to my file after repair?", a: "Files are processed over a secure connection and are not retained after processing." },
-    { q: "Can I repair password-protected PDFs?", a: "You may need to remove the password first using SnapyFile's unlock tool before repairing." },
-    { q: "Why won't my PDF open in the first place?", a: "Common reasons include incomplete transfers, malware interference, or errors during the original PDF creation." },
-    { q: "Does this work on scanned PDFs too?", a: "Yes, scanned PDFs can be repaired the same way as text-based ones." },
+    {
+      q: "What causes a PDF to become corrupted?",
+      a: "Interrupted downloads, incomplete uploads, software crashes, or storage errors can all damage a PDF's internal structure.",
+    },
+    {
+      q: "Can every corrupted PDF be repaired?",
+      a: "Most structural issues can be fixed, but files with severe data loss may only be partially recoverable.",
+    },
+    {
+      q: "Will repairing change the content of my document?",
+      a: "No, the tool only rebuilds the file structure and does not alter text or images intentionally.",
+    },
+    {
+      q: "Is there a file size limit?",
+      a: "Very large files may take longer to process, but most everyday PDFs are handled quickly.",
+    },
+    {
+      q: "Do I need to install any software?",
+      a: "No, everything runs in your browser through the SnapyFile website.",
+    },
+    {
+      q: "What happens to my file after repair?",
+      a: "Files are processed over a secure connection and are not retained after processing.",
+    },
+    {
+      q: "Can I repair password-protected PDFs?",
+      a: "You may need to remove the password first using SnapyFile's unlock tool before repairing.",
+    },
+    {
+      q: "Why won't my PDF open in the first place?",
+      a: "Common reasons include incomplete transfers, malware interference, or errors during the original PDF creation.",
+    },
+    {
+      q: "Does this work on scanned PDFs too?",
+      a: "Yes, scanned PDFs can be repaired the same way as text-based ones.",
+    },
   ],
   related: ["unlock-pdf", "compress-pdf", "merge-pdf", "organize-pdf", "protect-pdf"],
   cta: "Upload your damaged PDF now and get a working file back in seconds.",

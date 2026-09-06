@@ -8,6 +8,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { BLOG_POSTS, type BlogPost } from "../content/blog";
+import { parseContentToBody } from "./blog-markup";
 
 export type DbBlogPost = {
   id: string;
@@ -18,6 +19,8 @@ export type DbBlogPost = {
   icon: string;
   reading_time: string;
   content: string;
+  image_url: string | null;
+  related_tools: { slug: string; label: string }[] | null;
   created_at: string;
   updated_at: string;
 };
@@ -26,13 +29,10 @@ function isBrowser() {
   return typeof window !== "undefined";
 }
 
-/** Admin-authored posts are written as plain text; blank lines separate paragraphs. */
+/** Admin-authored posts are written as plain text with a small markup
+ * (see lib/blog-markup.ts) for headings, bold/italic/underline, and
+ * bullet lists. */
 function toBlogPost(row: DbBlogPost): BlogPost {
-  const paragraphs = row.content
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-
   return {
     slug: row.slug,
     title: row.title,
@@ -42,7 +42,9 @@ function toBlogPost(row: DbBlogPost): BlogPost {
     readingTime: row.reading_time,
     category: row.category,
     icon: row.icon || "article",
-    body: [{ paragraphs: paragraphs.length > 0 ? paragraphs : [row.content.trim()] }],
+    imageUrl: row.image_url ?? undefined,
+    relatedTools: row.related_tools && row.related_tools.length > 0 ? row.related_tools : undefined,
+    body: parseContentToBody(row.content),
   };
 }
 

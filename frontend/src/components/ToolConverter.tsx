@@ -31,7 +31,6 @@ export function ToolConverter({ tool }: { tool: ToolConfig }) {
 
   useEffect(() => {
     logUsageEvent("tool_click", tool.slug);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tool.slug]);
 
   const acceptCopy = tool.acceptExt.join(", ");

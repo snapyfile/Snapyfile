@@ -16,7 +16,9 @@ export type Database = {
           description: string;
           icon: string;
           id: string;
+          image_url: string | null;
           reading_time: string;
+          related_tools: Json;
           slug: string;
           title: string;
           updated_at: string;
@@ -28,7 +30,9 @@ export type Database = {
           description: string;
           icon?: string;
           id?: string;
+          image_url?: string | null;
           reading_time?: string;
+          related_tools?: Json;
           slug: string;
           title: string;
           updated_at?: string;
@@ -40,7 +44,9 @@ export type Database = {
           description?: string;
           icon?: string;
           id?: string;
+          image_url?: string | null;
           reading_time?: string;
+          related_tools?: Json;
           slug?: string;
           title?: string;
           updated_at?: string;
@@ -206,6 +212,30 @@ export type Database = {
           id?: string;
           role?: Database["public"]["Enums"]["app_role"];
           user_id?: string;
+        };
+        Relationships: [];
+      };
+      site_settings: {
+        Row: {
+          id: string;
+          require_review_approval: boolean;
+          maintenance_mode: boolean;
+          maintenance_message: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          require_review_approval?: boolean;
+          maintenance_mode?: boolean;
+          maintenance_message?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          require_review_approval?: boolean;
+          maintenance_mode?: boolean;
+          maintenance_message?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };

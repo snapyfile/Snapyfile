@@ -2,6 +2,7 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { formatPostDate, type BlogPost } from "../content/blog";
 import { blogHead, getRelatedPosts } from "../lib/blog-seo";
 import { getAllPosts, getPostBySlug } from "../lib/blog-store";
+import { tokenizeInline } from "../lib/blog-markup";
 
 export const Route = createFileRoute("/_site/blog/$slug")({
   loader: async ({ params }) => {
@@ -13,7 +14,10 @@ export const Route = createFileRoute("/_site/blog/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Post not found | SnapyFile Blog" }, { name: "robots", content: "noindex" }],
+        meta: [
+          { title: "Post not found | SnapyFile Blog" },
+          { name: "robots", content: "noindex" },
+        ],
       };
     }
     return blogHead(loaderData.post);
@@ -40,25 +44,45 @@ function PostNotFound() {
 }
 
 /** Renders paragraph text, turning {{tool:slug|Label}} markers into real
- * internal links to the tool page instead of plain-text tool mentions. */
+ * internal links, and bold/italic/underline markup into styled spans. */
 function ParagraphText({ text }: { text: string }) {
-  const parts = text.split(/(\{\{tool:[a-z0-9-]+\|[^}]+\}\})/g);
+  const tokens = tokenizeInline(text);
   return (
     <>
-      {parts.map((part, i) => {
-        const match = part.match(/^\{\{tool:([a-z0-9-]+)\|([^}]+)\}\}$/);
-        if (!match) return <span key={i}>{part}</span>;
-        const [, slug, label] = match;
-        return (
-          <Link
-            key={i}
-            to="/tools/$slug"
-            params={{ slug }}
-            className="text-coral font-semibold hover:text-coral-hover underline underline-offset-2"
-          >
-            {label}
-          </Link>
-        );
+      {tokens.map((token, i) => {
+        switch (token.type) {
+          case "tool":
+            return (
+              <Link
+                key={i}
+                to="/tools/$slug"
+                params={{ slug: token.slug }}
+                className="text-coral font-semibold hover:text-coral-hover underline underline-offset-2"
+              >
+                {token.label}
+              </Link>
+            );
+          case "bold":
+            return (
+              <strong key={i} className="font-semibold text-navy">
+                {token.text}
+              </strong>
+            );
+          case "italic":
+            return (
+              <em key={i} className="italic">
+                {token.text}
+              </em>
+            );
+          case "underline":
+            return (
+              <span key={i} className="underline underline-offset-2">
+                {token.text}
+              </span>
+            );
+          default:
+            return <span key={i}>{token.text}</span>;
+        }
       })}
     </>
   );
@@ -94,14 +118,32 @@ function BlogPostPage() {
         </p>
       </header>
 
+      {post.imageUrl && (
+        <div className="mb-lg rounded-xl overflow-hidden bg-light-gray aspect-[16/9]">
+          <img
+            src={post.imageUrl}
+            alt={post.title}
+            width={1200}
+            height={675}
+            className="w-full h-full object-cover"
+            loading="eager"
+          />
+        </div>
+      )}
+
       <div className="space-y-lg">
         {post.body.map((section, i) => (
           <section key={i}>
-            {section.heading && (
-              <h2 className="font-headline-md text-headline-md text-navy mb-xs">
-                {section.heading}
-              </h2>
-            )}
+            {section.heading &&
+              (section.headingSize === "sm" ? (
+                <h3 className="font-body-lg text-body-lg font-bold text-navy mb-xs">
+                  {section.heading}
+                </h3>
+              ) : (
+                <h2 className="font-headline-md text-headline-md text-navy mb-xs">
+                  {section.heading}
+                </h2>
+              ))}
             {section.paragraphs.map((p, j) => (
               <p key={j} className="font-body-md text-body-md text-slate-gray leading-relaxed mb-3">
                 <ParagraphText text={p} />
@@ -130,6 +172,32 @@ function BlogPostPage() {
           >
             {post.primaryTool.label}
           </Link>
+        </div>
+      )}
+
+      {post.relatedTools && post.relatedTools.length > 0 && (
+        <div className="mt-xl pt-lg border-t border-cool-gray">
+          <h2 className="font-headline-md text-headline-md text-navy mb-md">Related tools</h2>
+          <ul className="flex flex-wrap gap-2">
+            {post.relatedTools.map((t) => (
+              <li key={t.slug}>
+                <Link
+                  to="/tools/$slug"
+                  params={{ slug: t.slug }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-cool-gray text-navy hover:border-coral hover:text-coral transition-colors font-label-md text-label-md font-semibold"
+                >
+                  {t.label}
+                  <span
+                    className="material-symbols-outlined"
+                    style={{ fontSize: 16 }}
+                    aria-hidden="true"
+                  >
+                    arrow_outward
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

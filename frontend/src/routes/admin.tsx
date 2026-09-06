@@ -1,7 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminAnalyticsTab } from "../components/AdminAnalyticsTab";
+import { AdminShell, type AdminTab } from "../components/AdminShell";
+import { SettingsTab } from "../components/SettingsTab";
+import { ToolsTab } from "../components/ToolsTab";
+import { RowDetailModal, type DetailField } from "../components/RowDetailModal";
+import { ALL_TOOLS } from "../lib/tools";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -14,8 +27,6 @@ export const Route = createFileRoute("/admin")({
   }),
   component: AdminPage,
 });
-
-type Tab = "analytics" | "contact" | "reviews" | "feedback" | "bugs" | "blog";
 
 type ContactRow = {
   id: string;
@@ -59,17 +70,10 @@ type BlogRow = {
   icon: string;
   reading_time: string;
   content: string;
+  image_url: string | null;
+  related_tools: { slug: string; label: string }[] | null;
   created_at: string;
 };
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: "analytics", label: "Analytics" },
-  { id: "contact", label: "Contact" },
-  { id: "reviews", label: "Reviews" },
-  { id: "feedback", label: "Feedback" },
-  { id: "bugs", label: "Bug Reports" },
-  { id: "blog", label: "Blog" },
-];
 
 function slugify(value: string) {
   return value
@@ -89,15 +93,34 @@ function fmt(date: string) {
   return new Date(date).toLocaleString();
 }
 
-const th = "text-left px-3 py-2 font-label-md text-label-md text-navy font-semibold";
-const td = "px-3 py-2 align-top font-body-md text-body-md text-navy border-t border-cool-gray";
+// Fixed row height (h-14) + truncate/line-clamp on cells keeps every table
+// row a predictable size no matter how long the underlying text is -- long
+// messages/descriptions no longer stretch or overflow their row. Full
+// untruncated content is always one click away via RowDetailModal.
+const ROW_HEIGHT = "h-14";
+const th = "text-left px-3 py-2 font-label-md text-label-md text-on-surface font-semibold";
+const td =
+  "px-3 py-2 align-middle font-body-md text-body-md text-on-surface border-t border-outline-variant";
+const tdTruncate = `${td} truncate max-w-[1px]`; // max-w-[1px] + w-full on parent col forces truncate to respect table layout
+const card = "bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden";
+const clickableRow =
+  "cursor-pointer transition-colors duration-150 hover:bg-surface-container-low/70";
 
 function Stars({ value }: { value: number }) {
   return (
-    <span className="text-coral whitespace-nowrap" aria-label={`${value} out of 5 stars`}>
+    <span className="text-primary whitespace-nowrap" aria-label={`${value} out of 5 stars`}>
       {"★".repeat(value)}
-      <span className="text-cool-gray">{"★".repeat(5 - value)}</span>
+      <span className="text-outline-variant">{"★".repeat(5 - value)}</span>
     </span>
+  );
+}
+
+function PageHeader({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <div className="mb-6">
+      <h1 className="font-headline-lg text-headline-lg text-on-surface">{title}</h1>
+      <p className="font-body-md text-body-md text-on-surface-variant mt-1">{subtitle}</p>
+    </div>
   );
 }
 
@@ -126,9 +149,6 @@ function AdminPage() {
         setIsAdmin(false);
       }
     } catch (err) {
-      // Without this catch, a Supabase client/config error (e.g. missing
-      // env vars) throws here and this function never reaches setChecking(false)
-      // below — the page is then stuck on "Checking access…" forever.
       console.error("Admin access check failed:", err);
       setUserEmail(null);
       setIsAdmin(false);
@@ -146,9 +166,9 @@ function AdminPage() {
 
   if (checking) {
     return (
-      <Shell>
-        <p className="font-body-md text-body-md text-slate-gray">Checking access…</p>
-      </Shell>
+      <CenteredShell>
+        <p className="font-body-md text-body-md text-on-surface-variant">Checking access…</p>
+      </CenteredShell>
     );
   }
 
@@ -156,8 +176,8 @@ function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <Shell>
-        <p className="font-body-md text-body-md text-navy mb-4">
+      <CenteredShell>
+        <p className="font-body-md text-body-md text-on-surface mb-4">
           Signed in as {userEmail}, but this account is not an admin.
         </p>
         <button
@@ -166,24 +186,22 @@ function AdminPage() {
             await supabase.auth.signOut();
             await check();
           }}
-          className="h-11 px-5 rounded-xl border border-cool-gray font-label-md text-label-md font-semibold text-navy hover:bg-light-gray"
+          className="h-11 px-5 rounded-xl border border-outline-variant font-label-md text-label-md font-semibold text-on-surface hover:bg-surface-container-low"
         >
           Sign out
         </button>
-      </Shell>
+      </CenteredShell>
     );
   }
 
   return <Dashboard email={userEmail} onSignOut={check} />;
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function CenteredShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-dvh bg-white px-4 py-10">
+    <main className="min-h-dvh bg-background px-4 py-10">
       <div className="max-w-6xl mx-auto">
-        <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-navy mb-6">
-          SnapyFile Admin
-        </h1>
+        <h1 className="font-headline-lg text-headline-lg text-on-surface mb-6">SnapyFile Admin</h1>
         {children}
       </div>
     </main>
@@ -222,15 +240,15 @@ function SignIn({
   }
 
   const field =
-    "w-full h-12 px-4 rounded-xl bg-white border border-cool-gray text-navy outline-none focus:border-coral focus:ring-2 focus:ring-coral/30 font-body-md text-body-md";
+    "w-full h-12 px-4 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 font-body-md text-body-md";
 
   return (
-    <Shell>
+    <CenteredShell>
       <form
         onSubmit={onSubmit}
-        className="max-w-[24rem] flex flex-col gap-4 bg-light-gray border border-cool-gray rounded-2xl p-6"
+        className="max-w-[24rem] flex flex-col gap-4 bg-surface-container-low border border-outline-variant rounded-2xl p-6"
       >
-        <p className="font-label-md text-label-md text-slate-gray">Admin sign in</p>
+        <p className="font-label-md text-label-md text-on-surface-variant">Admin sign in</p>
         {error && (
           <p role="alert" className="font-label-sm text-label-sm text-error">
             {error}
@@ -255,17 +273,17 @@ function SignIn({
         <button
           type="submit"
           disabled={busy}
-          className="h-12 rounded-xl bg-coral hover:bg-coral-hover disabled:opacity-60 text-white font-label-md text-label-md font-semibold"
+          className="h-12 rounded-xl bg-primary hover:opacity-90 disabled:opacity-60 text-on-primary font-label-md text-label-md font-semibold"
         >
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
-    </Shell>
+    </CenteredShell>
   );
 }
 
 function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promise<void> }) {
-  const [tab, setTab] = useState<Tab>("analytics");
+  const [tab, setTab] = useState<AdminTab>("analytics");
   const [contact, setContact] = useState<ContactRow[]>([]);
   const [reviews, setReviews] = useState<ReviewRow[]>([]);
   const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
@@ -276,6 +294,7 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
   );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [detail, setDetail] = useState<{ title: string; fields: DetailField[] } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -294,8 +313,6 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
       setBugs((b.data as BugRow[]) ?? []);
       setBlogPosts((p.data as BlogRow[]) ?? []);
     } catch (err) {
-      // Without this, a thrown error here leaves `loading` true forever and
-      // the dashboard shows "Loading…" indefinitely.
       console.error("Admin dashboard load failed:", err);
       setLoadError("Couldn't load dashboard data. Please try Refresh again.");
     } finally {
@@ -332,6 +349,8 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
     description: string;
     content: string;
     icon: string;
+    imageUrl: string | null;
+    relatedTools: { slug: string; label: string }[];
   }): Promise<{ ok: true } | { ok: false; error: string }> {
     try {
       const { data, error } = await supabase
@@ -344,6 +363,8 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
           content: input.content.trim(),
           icon: input.icon.trim() || "article",
           reading_time: estimateReadingTime(input.content),
+          image_url: input.imageUrl,
+          related_tools: input.relatedTools,
         })
         .select()
         .single();
@@ -380,51 +401,42 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
     statusFilter === "all" ? reviews : reviews.filter((r) => r.status === statusFilter);
 
   const actionBtn =
-    "px-3 h-9 rounded-lg font-label-sm text-label-sm font-semibold border transition-colors";
+    "px-3 h-9 rounded-lg font-label-sm text-label-sm font-semibold border transition-colors duration-150";
+
+  // stopPropagation on every action control inside a clickable row -- so
+  // clicking "Approve"/"View"/etc. does its own thing without also
+  // triggering the row's open-detail-modal handler.
+  function stop(e: React.SyntheticEvent) {
+    e.stopPropagation();
+  }
 
   return (
-    <Shell>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div className="flex flex-wrap gap-2">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`h-10 px-4 rounded-xl font-label-md text-label-md font-semibold border transition-colors ${
-                tab === t.id
-                  ? "bg-coral text-white border-coral"
-                  : "bg-white text-navy border-cool-gray hover:bg-light-gray"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="font-label-sm text-label-sm text-slate-gray">{email}</span>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="h-10 px-4 rounded-xl border border-cool-gray font-label-md text-label-md font-semibold text-navy hover:bg-light-gray"
-          >
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={async () => {
-              await supabase.auth.signOut();
-              await onSignOut();
-            }}
-            className="h-10 px-4 rounded-xl border border-cool-gray font-label-md text-label-md font-semibold text-navy hover:bg-light-gray"
-          >
-            Sign out
-          </button>
-        </div>
-      </div>
+    <AdminShell
+      activeTab={tab}
+      onTabChange={setTab}
+      email={email}
+      onRefresh={() => void load()}
+      onSignOut={() => {
+        void (async () => {
+          await supabase.auth.signOut();
+          await onSignOut();
+        })();
+      }}
+    >
+      {detail && (
+        <RowDetailModal
+          title={detail.title}
+          fields={detail.fields}
+          onClose={() => setDetail(null)}
+        />
+      )}
 
       {tab === "analytics" ? (
         <AdminAnalyticsTab />
+      ) : tab === "tools" ? (
+        <ToolsTab />
+      ) : tab === "settings" ? (
+        <SettingsTab />
       ) : (
         <>
           {loadError && (
@@ -434,233 +446,382 @@ function Dashboard({ email, onSignOut }: { email: string; onSignOut: () => Promi
           )}
 
           {loading ? (
-            <p className="font-body-md text-body-md text-slate-gray">Loading…</p>
+            <p className="font-body-md text-body-md text-on-surface-variant">Loading…</p>
           ) : (
-            <div className="overflow-x-auto border border-cool-gray rounded-xl">
+            <>
               {tab === "contact" && (
-                <table className="w-full min-w-[680px]">
-                  <thead className="bg-light-gray">
-                    <tr>
-                      <th className={th}>Name</th>
-                      <th className={th}>Email</th>
-                      <th className={th}>Message</th>
-                      <th className={th}>Submitted</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {contact.length === 0 ? (
-                      <tr>
-                        <td className={td} colSpan={4}>
-                          No submissions yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      contact.map((row) => (
-                        <tr key={row.id}>
-                          <td className={td}>{row.name}</td>
-                          <td className={td}>{row.email}</td>
-                          <td className={`${td} whitespace-pre-wrap max-w-md`}>{row.message}</td>
-                          <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                <>
+                  <PageHeader
+                    title="Contacts"
+                    subtitle="Messages submitted through the site's contact form. Click a row to read the full message."
+                  />
+                  <div className={`${card} overflow-x-auto`}>
+                    <table className="w-full min-w-[680px] table-fixed">
+                      <colgroup>
+                        <col className="w-[16%]" />
+                        <col className="w-[22%]" />
+                        <col className="w-[42%]" />
+                        <col className="w-[20%]" />
+                      </colgroup>
+                      <thead className="bg-surface-container-low">
+                        <tr>
+                          <th className={th}>Name</th>
+                          <th className={th}>Email</th>
+                          <th className={th}>Message</th>
+                          <th className={th}>Submitted</th>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                      </thead>
+                      <tbody>
+                        {contact.length === 0 ? (
+                          <tr>
+                            <td className={td} colSpan={4}>
+                              No submissions yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          contact.map((row) => (
+                            <tr
+                              key={row.id}
+                              className={`${ROW_HEIGHT} ${clickableRow}`}
+                              onClick={() =>
+                                setDetail({
+                                  title: row.name,
+                                  fields: [
+                                    { label: "Name", value: row.name },
+                                    { label: "Email", value: row.email },
+                                    { label: "Message", value: row.message },
+                                    { label: "Submitted", value: fmt(row.created_at) },
+                                  ],
+                                })
+                              }
+                            >
+                              <td className={tdTruncate}>{row.name}</td>
+                              <td className={tdTruncate}>{row.email}</td>
+                              <td className={tdTruncate}>{row.message}</td>
+                              <td className={tdTruncate}>{fmt(row.created_at)}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
 
               {tab === "reviews" && (
                 <>
-                  <div className="flex gap-2 p-3 bg-light-gray border-b border-cool-gray">
-                    {(["all", "pending", "approved", "rejected"] as const).map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        onClick={() => setStatusFilter(s)}
-                        className={`h-8 px-3 rounded-lg font-label-sm text-label-sm font-semibold border capitalize ${
-                          statusFilter === s
-                            ? "bg-navy text-white border-navy"
-                            : "bg-white text-navy border-cool-gray"
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                  <table className="w-full min-w-[760px]">
-                    <thead className="bg-light-gray">
-                      <tr>
-                        <th className={th}>Name</th>
-                        <th className={th}>Rating</th>
-                        <th className={th}>Review</th>
-                        <th className={th}>Status</th>
-                        <th className={th}>Submitted</th>
-                        <th className={th}>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {shownReviews.length === 0 ? (
-                        <tr>
-                          <td className={td} colSpan={6}>
-                            No reviews yet.
-                          </td>
-                        </tr>
-                      ) : (
-                        shownReviews.map((row) => (
-                          <tr key={row.id}>
-                            <td className={td}>{row.name}</td>
-                            <td className={td}>
-                              <Stars value={row.rating} />
-                            </td>
-                            <td className={`${td} whitespace-pre-wrap max-w-md`}>
-                              {row.text ? (
-                                row.text
-                              ) : (
-                                <span className="text-slate-gray">No written review</span>
-                              )}
-                            </td>
-                            <td className={`${td} capitalize`}>{row.status}</td>
-                            <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
-                            <td className={td}>
-                              <div className="flex gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => void setReviewStatus(row.id, "approved")}
-                                  disabled={row.status === "approved"}
-                                  className={`${actionBtn} border-green-600 text-green-700 hover:bg-green-50 disabled:opacity-40`}
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => void setReviewStatus(row.id, "rejected")}
-                                  disabled={row.status === "rejected"}
-                                  className={`${actionBtn} border-coral text-coral hover:bg-coral/10 disabled:opacity-40`}
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            </td>
+                  <PageHeader
+                    title="Reviews"
+                    subtitle="Approve or reject reviews submitted by users. Click a row to read the full review."
+                  />
+                  <div className={card}>
+                    <div className="flex gap-2 p-3 bg-surface-container-low border-b border-outline-variant">
+                      {(["all", "pending", "approved", "rejected"] as const).map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => setStatusFilter(s)}
+                          className={`h-8 px-3 rounded-lg font-label-sm text-label-sm font-semibold border capitalize transition-colors duration-150 ${
+                            statusFilter === s
+                              ? "bg-primary text-on-primary border-primary"
+                              : "bg-surface-container-lowest text-on-surface border-outline-variant"
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[760px] table-fixed">
+                        <colgroup>
+                          <col className="w-[14%]" />
+                          <col className="w-[10%]" />
+                          <col className="w-[32%]" />
+                          <col className="w-[10%]" />
+                          <col className="w-[14%]" />
+                          <col className="w-[20%]" />
+                        </colgroup>
+                        <thead className="bg-surface-container-low">
+                          <tr>
+                            <th className={th}>Name</th>
+                            <th className={th}>Rating</th>
+                            <th className={th}>Review</th>
+                            <th className={th}>Status</th>
+                            <th className={th}>Submitted</th>
+                            <th className={th}>Actions</th>
                           </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
+                        </thead>
+                        <tbody>
+                          {shownReviews.length === 0 ? (
+                            <tr>
+                              <td className={td} colSpan={6}>
+                                No reviews yet.
+                              </td>
+                            </tr>
+                          ) : (
+                            shownReviews.map((row) => (
+                              <tr
+                                key={row.id}
+                                className={`${ROW_HEIGHT} ${clickableRow}`}
+                                onClick={() =>
+                                  setDetail({
+                                    title: `Review by ${row.name}`,
+                                    fields: [
+                                      { label: "Name", value: row.name },
+                                      { label: "Rating", value: <Stars value={row.rating} /> },
+                                      { label: "Review", value: row.text || "No written review" },
+                                      { label: "Status", value: row.status },
+                                      { label: "Submitted", value: fmt(row.created_at) },
+                                    ],
+                                  })
+                                }
+                              >
+                                <td className={tdTruncate}>{row.name}</td>
+                                <td className={td}>
+                                  <Stars value={row.rating} />
+                                </td>
+                                <td className={tdTruncate}>
+                                  {row.text || (
+                                    <span className="text-on-surface-variant">
+                                      No written review
+                                    </span>
+                                  )}
+                                </td>
+                                <td className={`${tdTruncate} capitalize`}>{row.status}</td>
+                                <td className={tdTruncate}>{fmt(row.created_at)}</td>
+                                <td className={td}>
+                                  <div className="flex gap-2" onClick={stop}>
+                                    <button
+                                      type="button"
+                                      onClick={() => void setReviewStatus(row.id, "approved")}
+                                      disabled={row.status === "approved"}
+                                      className={`${actionBtn} border-green-600 text-green-700 hover:bg-green-50 disabled:opacity-40`}
+                                    >
+                                      Approve
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => void setReviewStatus(row.id, "rejected")}
+                                      disabled={row.status === "rejected"}
+                                      className={`${actionBtn} border-primary text-primary hover:bg-primary/10 disabled:opacity-40`}
+                                    >
+                                      Reject
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </>
               )}
 
               {tab === "feedback" && (
-                <table className="w-full min-w-[600px]">
-                  <thead className="bg-light-gray">
-                    <tr>
-                      <th className={th}>Rating</th>
-                      <th className={th}>Comment</th>
-                      <th className={th}>Tool</th>
-                      <th className={th}>Submitted</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {feedback.length === 0 ? (
-                      <tr>
-                        <td className={td} colSpan={4}>
-                          No feedback yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      feedback.map((row) => (
-                        <tr key={row.id}>
-                          <td className={td}>
-                            <Stars value={row.rating} />
-                          </td>
-                          <td className={`${td} whitespace-pre-wrap max-w-md`}>
-                            {row.comment ? (
-                              row.comment
-                            ) : (
-                              <span className="text-slate-gray">No comment</span>
-                            )}
-                          </td>
-                          <td className={td}>{row.tool || "—"}</td>
-                          <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                <>
+                  <PageHeader
+                    title="Feedback"
+                    subtitle="Ratings and comments left by users on tools. Click a row to read the full comment."
+                  />
+                  <div className={`${card} overflow-x-auto`}>
+                    <table className="w-full min-w-[600px] table-fixed">
+                      <colgroup>
+                        <col className="w-[15%]" />
+                        <col className="w-[45%]" />
+                        <col className="w-[20%]" />
+                        <col className="w-[20%]" />
+                      </colgroup>
+                      <thead className="bg-surface-container-low">
+                        <tr>
+                          <th className={th}>Rating</th>
+                          <th className={th}>Comment</th>
+                          <th className={th}>Tool</th>
+                          <th className={th}>Submitted</th>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                      </thead>
+                      <tbody>
+                        {feedback.length === 0 ? (
+                          <tr>
+                            <td className={td} colSpan={4}>
+                              No feedback yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          feedback.map((row) => (
+                            <tr
+                              key={row.id}
+                              className={`${ROW_HEIGHT} ${clickableRow}`}
+                              onClick={() =>
+                                setDetail({
+                                  title: "Feedback",
+                                  fields: [
+                                    { label: "Rating", value: <Stars value={row.rating} /> },
+                                    { label: "Comment", value: row.comment || "No comment" },
+                                    { label: "Tool", value: row.tool || "—" },
+                                    { label: "Submitted", value: fmt(row.created_at) },
+                                  ],
+                                })
+                              }
+                            >
+                              <td className={td}>
+                                <Stars value={row.rating} />
+                              </td>
+                              <td className={tdTruncate}>
+                                {row.comment || (
+                                  <span className="text-on-surface-variant">No comment</span>
+                                )}
+                              </td>
+                              <td className={tdTruncate}>{row.tool || "—"}</td>
+                              <td className={tdTruncate}>{fmt(row.created_at)}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
 
               {tab === "bugs" && (
-                <table className="w-full min-w-[900px]">
-                  <thead className="bg-light-gray">
-                    <tr>
-                      <th className={th}>Name</th>
-                      <th className={th}>Email</th>
-                      <th className={th}>Title</th>
-                      <th className={th}>Description</th>
-                      <th className={th}>Device</th>
-                      <th className={th}>Screenshot</th>
-                      <th className={th}>Status</th>
-                      <th className={th}>Submitted</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bugs.length === 0 ? (
-                      <tr>
-                        <td className={td} colSpan={8}>
-                          No bug reports yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      bugs.map((row) => (
-                        <tr key={row.id}>
-                          <td className={td}>{row.name}</td>
-                          <td className={td}>{row.email}</td>
-                          <td className={td}>{row.title}</td>
-                          <td className={`${td} whitespace-pre-wrap max-w-sm`}>
-                            {row.description}
-                          </td>
-                          <td className={`${td} max-w-[180px] break-words`}>{row.device || "—"}</td>
-                          <td className={td}>
-                            {row.screenshot_url ? (
-                              <button
-                                type="button"
-                                onClick={() => void openScreenshot(row.screenshot_url!)}
-                                className="text-coral font-semibold hover:underline"
-                              >
-                                View
-                              </button>
-                            ) : (
-                              "—"
-                            )}
-                          </td>
-                          <td className={td}>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void setBugStatus(
-                                  row.id,
-                                  row.status === "open" ? "resolved" : "open",
-                                )
-                              }
-                              className={`${actionBtn} border-cool-gray text-navy hover:bg-light-gray capitalize`}
-                            >
-                              {row.status}
-                            </button>
-                          </td>
-                          <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
+                <>
+                  <PageHeader
+                    title="Bug Reports"
+                    subtitle="Issues reported by users, with screenshots. Click a row for full details."
+                  />
+                  <div className={`${card} overflow-x-auto`}>
+                    <table className="w-full min-w-[900px] table-fixed">
+                      <colgroup>
+                        <col className="w-[12%]" />
+                        <col className="w-[16%]" />
+                        <col className="w-[14%]" />
+                        <col className="w-[22%]" />
+                        <col className="w-[10%]" />
+                        <col className="w-[8%]" />
+                        <col className="w-[8%]" />
+                        <col className="w-[10%]" />
+                      </colgroup>
+                      <thead className="bg-surface-container-low">
+                        <tr>
+                          <th className={th}>Name</th>
+                          <th className={th}>Email</th>
+                          <th className={th}>Title</th>
+                          <th className={th}>Description</th>
+                          <th className={th}>Device</th>
+                          <th className={th}>Screenshot</th>
+                          <th className={th}>Status</th>
+                          <th className={th}>Submitted</th>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                      </thead>
+                      <tbody>
+                        {bugs.length === 0 ? (
+                          <tr>
+                            <td className={td} colSpan={8}>
+                              No bug reports yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          bugs.map((row) => (
+                            <tr
+                              key={row.id}
+                              className={`${ROW_HEIGHT} ${clickableRow}`}
+                              onClick={() =>
+                                setDetail({
+                                  title: row.title,
+                                  fields: [
+                                    { label: "Name", value: row.name },
+                                    { label: "Email", value: row.email },
+                                    { label: "Title", value: row.title },
+                                    { label: "Description", value: row.description },
+                                    { label: "Device", value: row.device || "—" },
+                                    { label: "Status", value: row.status },
+                                    { label: "Submitted", value: fmt(row.created_at) },
+                                    {
+                                      label: "Screenshot",
+                                      value: row.screenshot_url ? (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            void openScreenshot(row.screenshot_url!);
+                                          }}
+                                          className="text-primary font-semibold hover:underline"
+                                        >
+                                          View screenshot
+                                        </button>
+                                      ) : (
+                                        "None"
+                                      ),
+                                    },
+                                  ],
+                                })
+                              }
+                            >
+                              <td className={tdTruncate}>{row.name}</td>
+                              <td className={tdTruncate}>{row.email}</td>
+                              <td className={tdTruncate}>{row.title}</td>
+                              <td className={tdTruncate}>{row.description}</td>
+                              <td className={tdTruncate}>{row.device || "—"}</td>
+                              <td className={td}>
+                                {row.screenshot_url ? (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      stop(e);
+                                      void openScreenshot(row.screenshot_url!);
+                                    }}
+                                    className="text-primary font-semibold hover:underline"
+                                  >
+                                    View
+                                  </button>
+                                ) : (
+                                  "—"
+                                )}
+                              </td>
+                              <td className={td} onClick={stop}>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void setBugStatus(
+                                      row.id,
+                                      row.status === "open" ? "resolved" : "open",
+                                    )
+                                  }
+                                  className={`${actionBtn} border-outline-variant text-on-surface hover:bg-surface-container-low capitalize`}
+                                >
+                                  {row.status}
+                                </button>
+                              </td>
+                              <td className={tdTruncate}>{fmt(row.created_at)}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
 
               {tab === "blog" && (
-                <BlogTab posts={blogPosts} onCreate={createBlogPost} onDelete={deleteBlogPost} />
+                <>
+                  <PageHeader
+                    title="Blog"
+                    subtitle="Publish and manage posts on the public blog."
+                  />
+                  <BlogTab
+                    posts={blogPosts}
+                    onCreate={createBlogPost}
+                    onDelete={deleteBlogPost}
+                    onOpenDetail={setDetail}
+                  />
+                </>
               )}
-            </div>
+            </>
           )}
         </>
       )}
-    </Shell>
+    </AdminShell>
   );
 }
 
@@ -668,6 +829,7 @@ function BlogTab({
   posts,
   onCreate,
   onDelete,
+  onOpenDetail,
 }: {
   posts: BlogRow[];
   onCreate: (input: {
@@ -677,8 +839,11 @@ function BlogTab({
     description: string;
     content: string;
     icon: string;
+    imageUrl: string | null;
+    relatedTools: { slug: string; label: string }[];
   }) => Promise<{ ok: true } | { ok: false; error: string }>;
   onDelete: (id: string) => Promise<void>;
+  onOpenDetail: (detail: { title: string; fields: DetailField[] }) => void;
 }) {
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -691,8 +856,97 @@ function BlogTab({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageError, setImageError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [toolQuery, setToolQuery] = useState("");
+  const [selectedTools, setSelectedTools] = useState<{ slug: string; label: string }[]>([]);
+
+  const contentRef = useRef<HTMLTextAreaElement | null>(null);
+
   const autoSlug = useMemo(() => slugify(title), [title]);
   const effectiveSlug = slugTouched ? slug : autoSlug;
+
+  const matchingTools = useMemo(() => {
+    const q = toolQuery.trim().toLowerCase();
+    const selectedSlugs = new Set(selectedTools.map((t) => t.slug));
+    const pool = q ? ALL_TOOLS.filter((t) => t.title.toLowerCase().includes(q)) : ALL_TOOLS;
+    return pool.filter((t) => !selectedSlugs.has(t.slug)).slice(0, 8);
+  }, [toolQuery, selectedTools]);
+
+  /** Wraps the current textarea selection in markup (e.g. "**"/"**" for
+   * bold), or inserts placeholder text wrapped in the markup if nothing
+   * is selected, then restores focus and a sane cursor position -- the
+   * standard pattern for a plain-textarea formatting toolbar (no rich
+   * text editor library, so the "document" really is the markup). */
+  function wrapSelection(before: string, after: string, placeholder: string) {
+    const el = contentRef.current;
+    if (!el) return;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const selected = content.slice(start, end) || placeholder;
+    const next = content.slice(0, start) + before + selected + after + content.slice(end);
+    setContent(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + before.length + selected.length + after.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  /** Inserts a heading marker at the start of the current line, replacing
+   * any heading marker already there rather than stacking them. */
+  function setLineHeading(marker: "# " | "## " | "") {
+    const el = contentRef.current;
+    if (!el) return;
+    const pos = el.selectionStart;
+    const lineStart = content.lastIndexOf("\n", pos - 1) + 1;
+    let lineEnd = content.indexOf("\n", pos);
+    if (lineEnd === -1) lineEnd = content.length;
+    const line = content.slice(lineStart, lineEnd);
+    const bare = line.replace(/^#{1,2}\s+/, "");
+    const newLine = marker + bare;
+    const next = content.slice(0, lineStart) + newLine + content.slice(lineEnd);
+    setContent(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = lineStart + newLine.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  async function onPickImage(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow picking the same file again later
+    if (!file) return;
+    setImageError("");
+    if (!file.type.startsWith("image/")) {
+      setImageError("Please choose an image file.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError("Image must be under 5MB.");
+      return;
+    }
+    setImageUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("blog-images")
+        .upload(path, file, { cacheControl: "3600", upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("blog-images").getPublicUrl(path);
+      setImageUrl(data.publicUrl);
+    } catch (err) {
+      console.error("Failed to upload blog image:", err);
+      setImageError("Couldn't upload that image. Please try again.");
+    } finally {
+      setImageUploading(false);
+    }
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -710,6 +964,8 @@ function BlogTab({
       description,
       content,
       icon,
+      imageUrl,
+      relatedTools: selectedTools,
     });
     setBusy(false);
     if (!result.ok) {
@@ -721,25 +977,35 @@ function BlogTab({
     setSlugTouched(false);
     setDescription("");
     setContent("");
+    setImageUrl(null);
+    setSelectedTools([]);
+    setToolQuery("");
     setSuccess(true);
     setTimeout(() => setSuccess(false), 3000);
   }
 
   const field =
-    "w-full h-11 px-3 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 outline-none font-body-md text-body-md";
-  const label = "block font-label-sm text-label-sm text-navy font-semibold mb-1.5";
+    "w-full h-11 px-3 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/30 outline-none font-body-md text-body-md";
+  const label = "block font-label-sm text-label-sm text-on-surface font-semibold mb-1.5";
+  const toolbarBtn =
+    "w-9 h-9 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-150 font-semibold";
 
   return (
-    <div className="p-4">
+    <div>
       <form
         onSubmit={onSubmit}
-        className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-light-gray border border-cool-gray rounded-xl p-4 mb-6"
+        className={`${card} grid grid-cols-1 md:grid-cols-2 gap-4 p-4 mb-6`}
       >
-        <div className="md:col-span-2">
-          <p className="font-label-md text-label-md text-navy font-semibold mb-1">New blog post</p>
-          <p className="font-label-sm text-label-sm text-slate-gray">
-            Published posts appear on the public blog immediately.
-          </p>
+        <div className="md:col-span-2 flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary text-[20px]">add</span>
+          <div>
+            <p className="font-label-md text-label-md text-on-surface font-semibold">
+              New blog post
+            </p>
+            <p className="font-label-sm text-label-sm text-on-surface-variant">
+              Published posts appear on the public blog immediately.
+            </p>
+          </div>
         </div>
 
         {error && (
@@ -769,7 +1035,7 @@ function BlogTab({
 
         <div>
           <label className={label} htmlFor="blog-slug">
-            Slug <span className="text-slate-gray font-normal">(used in the URL)</span>
+            Slug <span className="text-on-surface-variant font-normal">(used in the URL)</span>
           </label>
           <input
             id="blog-slug"
@@ -799,7 +1065,8 @@ function BlogTab({
 
         <div>
           <label className={label} htmlFor="blog-icon">
-            Icon <span className="text-slate-gray font-normal">(Material Symbols name)</span>
+            Icon{" "}
+            <span className="text-on-surface-variant font-normal">(Material Symbols name)</span>
           </label>
           <input
             id="blog-icon"
@@ -816,7 +1083,7 @@ function BlogTab({
           </label>
           <textarea
             id="blog-description"
-            className="w-full p-3 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 outline-none font-body-md text-body-md resize-none"
+            className="w-full p-3 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/30 outline-none font-body-md text-body-md resize-none"
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -826,72 +1093,265 @@ function BlogTab({
         </div>
 
         <div className="md:col-span-2">
+          <span className={label}>Cover image (optional)</span>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => void onPickImage(e)}
+          />
+          {imageError && (
+            <p role="alert" className="mb-2 font-label-sm text-label-sm text-error">
+              {imageError}
+            </p>
+          )}
+          {imageUrl ? (
+            <div className="flex items-center gap-3">
+              <img
+                src={imageUrl}
+                alt="Cover preview"
+                className="w-28 h-16 object-cover rounded-lg border border-outline-variant"
+              />
+              <button
+                type="button"
+                onClick={() => setImageUrl(null)}
+                className="px-3 h-9 rounded-lg font-label-sm text-label-sm font-semibold border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-150"
+              >
+                Remove
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={imageUploading}
+              className="h-11 px-4 rounded-xl border border-dashed border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors duration-150 flex items-center gap-2 disabled:opacity-60"
+            >
+              <span className="material-symbols-outlined text-[20px]">
+                {imageUploading ? "hourglass_empty" : "image"}
+              </span>
+              {imageUploading ? "Uploading…" : "Upload cover image"}
+            </button>
+          )}
+        </div>
+
+        <div className="md:col-span-2">
           <label className={label} htmlFor="blog-content">
-            Content{" "}
-            <span className="text-slate-gray font-normal">
-              (leave a blank line between paragraphs)
-            </span>
+            Content
           </label>
+          <div className="flex items-center gap-1.5 mb-2 flex-wrap">
+            <button
+              type="button"
+              title="Bold"
+              onClick={() => wrapSelection("**", "**", "bold text")}
+              className={`${toolbarBtn} font-bold`}
+            >
+              B
+            </button>
+            <button
+              type="button"
+              title="Italic"
+              onClick={() => wrapSelection("*", "*", "italic text")}
+              className={`${toolbarBtn} italic`}
+            >
+              i
+            </button>
+            <button
+              type="button"
+              title="Underline"
+              onClick={() => wrapSelection("__", "__", "underlined text")}
+              className={`${toolbarBtn} underline`}
+            >
+              U
+            </button>
+            <span className="w-px h-6 bg-outline-variant mx-1" aria-hidden="true" />
+            <button
+              type="button"
+              title="Big heading"
+              onClick={() => setLineHeading("# ")}
+              className={`${toolbarBtn} text-[15px]`}
+            >
+              H1
+            </button>
+            <button
+              type="button"
+              title="Small heading"
+              onClick={() => setLineHeading("## ")}
+              className={`${toolbarBtn} text-[12px]`}
+            >
+              H2
+            </button>
+            <button
+              type="button"
+              title="Remove heading"
+              onClick={() => setLineHeading("")}
+              className={`${toolbarBtn} text-[12px]`}
+            >
+              ¶
+            </button>
+          </div>
           <textarea
             id="blog-content"
-            className="w-full p-3 rounded-xl bg-white border border-cool-gray text-navy placeholder:text-slate-gray/70 focus:border-coral focus:ring-2 focus:ring-coral/30 outline-none font-body-md text-body-md resize-none"
+            ref={contentRef}
+            className="w-full p-3 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/30 outline-none font-body-md text-body-md resize-none font-mono"
             rows={10}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="Write the article body here..."
+            placeholder="Write the article body here. Select text and use the buttons above to format it, or place your cursor on a line and click H1/H2 for a heading."
             required
           />
+          <p className="mt-1.5 font-label-sm text-label-sm text-on-surface-variant">
+            Leave a blank line between paragraphs. Formatting shows as plain markup here (
+            <span className="font-mono">**bold**</span>) and renders styled on the published page.
+          </p>
+        </div>
+
+        <div className="md:col-span-2">
+          <span className={label}>Related tools (optional)</span>
+          <p className="-mt-1 mb-2 font-label-sm text-label-sm text-on-surface-variant">
+            Shown as a list of links at the end of the article.
+          </p>
+          {selectedTools.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-2">
+              {selectedTools.map((t) => (
+                <span
+                  key={t.slug}
+                  className="inline-flex items-center gap-1.5 pl-3 pr-2 h-8 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold"
+                >
+                  {t.label}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedTools((rows) => rows.filter((r) => r.slug !== t.slug))
+                    }
+                    aria-label={`Remove ${t.label}`}
+                    className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-primary/20"
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <input
+            className={field}
+            value={toolQuery}
+            onChange={(e) => setToolQuery(e.target.value)}
+            placeholder="Search tools to link, e.g. Merge PDF"
+          />
+          {toolQuery && matchingTools.length > 0 && (
+            <div className="mt-1.5 border border-outline-variant rounded-xl overflow-hidden divide-y divide-outline-variant">
+              {matchingTools.map((t) => (
+                <button
+                  key={t.slug}
+                  type="button"
+                  onClick={() => {
+                    setSelectedTools((rows) => [...rows, { slug: t.slug, label: t.title }]);
+                    setToolQuery("");
+                  }}
+                  className="w-full text-left px-3 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container transition-colors duration-150"
+                >
+                  {t.title}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="md:col-span-2">
           <button
             type="submit"
             disabled={busy}
-            className="h-11 px-6 rounded-xl bg-coral hover:bg-coral-hover disabled:opacity-60 text-white font-label-md text-label-md font-semibold"
+            className="h-11 px-6 rounded-xl bg-primary hover:opacity-90 disabled:opacity-60 text-on-primary font-label-md text-label-md font-semibold transition-opacity duration-200"
           >
             {busy ? "Publishing…" : "Publish post"}
           </button>
         </div>
       </form>
 
-      <table className="w-full min-w-[680px]">
-        <thead className="bg-light-gray">
-          <tr>
-            <th className={th}>Title</th>
-            <th className={th}>Slug</th>
-            <th className={th}>Category</th>
-            <th className={th}>Published</th>
-            <th className={th}>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {posts.length === 0 ? (
+      <div className={`${card} overflow-x-auto`}>
+        <table className="w-full min-w-[680px] table-fixed">
+          <colgroup>
+            <col className="w-[28%]" />
+            <col className="w-[22%]" />
+            <col className="w-[16%]" />
+            <col className="w-[18%]" />
+            <col className="w-[16%]" />
+          </colgroup>
+          <thead className="bg-surface-container-low">
             <tr>
-              <td className={td} colSpan={5}>
-                No posts published from here yet.
-              </td>
+              <th className={th}>Title</th>
+              <th className={th}>Slug</th>
+              <th className={th}>Category</th>
+              <th className={th}>Published</th>
+              <th className={th}>Actions</th>
             </tr>
-          ) : (
-            posts.map((row) => (
-              <tr key={row.id}>
-                <td className={td}>{row.title}</td>
-                <td className={`${td} whitespace-nowrap`}>{row.slug}</td>
-                <td className={td}>{row.category}</td>
-                <td className={`${td} whitespace-nowrap`}>{fmt(row.created_at)}</td>
-                <td className={td}>
-                  <button
-                    type="button"
-                    onClick={() => void onDelete(row.id)}
-                    className="px-3 h-9 rounded-lg font-label-sm text-label-sm font-semibold border border-coral text-coral hover:bg-coral/10 transition-colors"
-                  >
-                    Delete
-                  </button>
+          </thead>
+          <tbody>
+            {posts.length === 0 ? (
+              <tr>
+                <td className={td} colSpan={5}>
+                  No posts published from here yet.
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              posts.map((row) => (
+                <tr
+                  key={row.id}
+                  className={`${ROW_HEIGHT} ${clickableRow}`}
+                  onClick={() =>
+                    onOpenDetail({
+                      title: row.title,
+                      fields: [
+                        { label: "Title", value: row.title },
+                        { label: "Slug", value: row.slug },
+                        { label: "Category", value: row.category },
+                        { label: "Description", value: row.description },
+                        {
+                          label: "Cover image",
+                          value: row.image_url ? (
+                            <img
+                              src={row.image_url}
+                              alt=""
+                              className="w-40 h-24 object-cover rounded-lg border border-outline-variant"
+                            />
+                          ) : (
+                            "None"
+                          ),
+                        },
+                        {
+                          label: "Related tools",
+                          value:
+                            row.related_tools && row.related_tools.length > 0
+                              ? row.related_tools.map((t) => t.label).join(", ")
+                              : "None",
+                        },
+                        { label: "Content", value: row.content },
+                        { label: "Published", value: fmt(row.created_at) },
+                      ],
+                    })
+                  }
+                >
+                  <td className={tdTruncate}>{row.title}</td>
+                  <td className={tdTruncate}>{row.slug}</td>
+                  <td className={tdTruncate}>{row.category}</td>
+                  <td className={tdTruncate}>{fmt(row.created_at)}</td>
+                  <td className={td} onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => void onDelete(row.id)}
+                      className="px-3 h-9 rounded-lg font-label-sm text-label-sm font-semibold border border-primary text-primary hover:bg-primary/10 transition-colors duration-150"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

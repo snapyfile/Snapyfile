@@ -69,6 +69,18 @@ function BlogIndex() {
                   className="absolute inset-0 -z-10 opacity-[0.55]"
                   style={CARD_PATTERN}
                 />
+                {post.imageUrl && (
+                  <div className="-mx-md -mt-md mb-3 aspect-[16/9] overflow-hidden bg-light-gray">
+                    <img
+                      src={post.imageUrl}
+                      alt={post.title}
+                      width={400}
+                      height={225}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
                 <div className="flex items-center gap-2 mb-3">
                   <span
                     className="material-symbols-outlined text-coral"

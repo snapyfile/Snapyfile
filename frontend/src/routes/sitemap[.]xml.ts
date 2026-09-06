@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { ALL_TOOLS } from "../lib/tools";
 import { BLOG_POSTS } from "../content/blog";
+import { SEO_META } from "../content/seo/meta";
 
 interface SitemapEntry {
   path: string;
@@ -16,7 +17,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Absolute URLs are required by the sitemap spec; derive the origin from the request.
         const url = new URL(request.url);
         const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
-        const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
+        const host =
+          request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
         const BASE_URL = `${proto}://${host}`;
 
         const entries: SitemapEntry[] = [
@@ -25,9 +27,14 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/blog", changefreq: "weekly", priority: "0.7" },
           { path: "/about", changefreq: "monthly", priority: "0.5" },
           { path: "/contact", changefreq: "monthly", priority: "0.5" },
+          { path: "/reviews", changefreq: "weekly", priority: "0.5" },
+          { path: "/security", changefreq: "monthly", priority: "0.4" },
           { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
           { path: "/terms-and-conditions", changefreq: "yearly", priority: "0.3" },
-          ...ALL_TOOLS.map((t) => ({
+          // Coming-soon tools are excluded here since they're noindex'd
+          // (see lib/tool-seo.ts) - listing a noindex URL in the sitemap
+          // sends a mixed signal to search engines.
+          ...ALL_TOOLS.filter((t) => !SEO_META[t.slug]?.comingSoon).map((t) => ({
             path: `/tools/${t.slug}`,
             changefreq: "monthly" as const,
             priority: "0.8",
