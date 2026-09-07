@@ -3,8 +3,7 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const unlockPdf: ToolSeo = {
   slug: "unlock-pdf",
   seoTitle: "Unlock PDF Online | Remove Password | SnapyFile",
-  metaDescription:
-    "Remove a known password from a PDF in seconds. Upload, confirm the password, and download an unlocked file ready to share or print.",
+  metaDescription: "Remove a known password from a PDF in seconds. Upload, confirm the password, and download an unlocked file ready to share or print.",
   intro: [
     "SnapyFile's unlock PDF tool removes the open password from a PDF you already have the credentials for, so you can view, edit, and share the file without typing a password every time. It's built for anyone juggling old invoices, scanned contracts, or reports that were encrypted for a one-time purpose and no longer need to be.",
     "Just upload the protected PDF, enter its current password, and the tool strips the encryption while keeping the layout, text, and images exactly as they were. It works with standard PDFs from any source, Adobe Acrobat, Word exports, scanners, or other online tools, and returns a clean file within seconds.",
@@ -12,7 +11,7 @@ export const unlockPdf: ToolSeo = {
   steps: [
     "Upload the password-protected PDF from your device.",
     "Enter the current password when prompted.",
-    'Click "Unlock" to remove the encryption.',
+    "Click \"Unlock\" to remove the encryption.",
     "Preview the unlocked document to confirm it opens freely.",
     "Download the unlocked PDF to your device.",
   ],
@@ -37,44 +36,19 @@ export const unlockPdf: ToolSeo = {
     "Simplifying access to a password-protected form for a team",
     "Unlocking a PDF before converting it to Word or Excel",
   ],
-  formats: [{ input: "Password-protected PDF", output: "Unlocked PDF" }],
+  formats: [
+    { input: "Password-protected PDF", output: "Unlocked PDF" },
+  ],
   faqs: [
-    {
-      q: "Do I need to know the password to unlock a PDF?",
-      a: "Yes, this tool removes protection from files you already have the correct password for; it does not crack or bypass unknown passwords.",
-    },
-    {
-      q: "Will unlocking change the PDF's content?",
-      a: "No, the text, images, and formatting stay exactly the same, only the password requirement is removed.",
-    },
-    {
-      q: "Is my file kept after unlocking?",
-      a: "Files are processed over a secure HTTPS connection and are not retained after your session.",
-    },
-    {
-      q: "Can I unlock a PDF with both owner and user passwords?",
-      a: "Yes, as long as you provide the correct password, both restriction types can be removed.",
-    },
-    {
-      q: "Does this work on scanned PDFs?",
-      a: "Yes, scanned PDFs unlock the same way as text-based PDFs since the process targets the file's encryption, not its content.",
-    },
-    {
-      q: "Is there a file size limit?",
-      a: "Most everyday documents process quickly; very large files may take a little longer to upload and process.",
-    },
-    {
-      q: "Can I re-lock the PDF later?",
-      a: "Yes, use our Protect PDF tool afterward if you want to add a new password.",
-    },
-    {
-      q: "Does unlocking work on Mac, Windows, or mobile?",
-      a: "Yes, the tool runs in your browser so it works on any device with internet access.",
-    },
-    {
-      q: "What if I enter the wrong password?",
-      a: "You'll see an error message and can try again with the correct password.",
-    },
+    { q: "Do I need to know the password to unlock a PDF?", a: "Yes, this tool removes protection from files you already have the correct password for; it does not crack or bypass unknown passwords." },
+    { q: "Will unlocking change the PDF's content?", a: "No, the text, images, and formatting stay exactly the same, only the password requirement is removed." },
+    { q: "Is my file kept after unlocking?", a: "Files are processed over a secure HTTPS connection and are not retained after your session." },
+    { q: "Can I unlock a PDF with both owner and user passwords?", a: "Yes, as long as you provide the correct password, both restriction types can be removed." },
+    { q: "Does this work on scanned PDFs?", a: "Yes, scanned PDFs unlock the same way as text-based PDFs since the process targets the file's encryption, not its content." },
+    { q: "Is there a file size limit?", a: "Most everyday documents process quickly; very large files may take a little longer to upload and process." },
+    { q: "Can I re-lock the PDF later?", a: "Yes, use our Protect PDF tool afterward if you want to add a new password." },
+    { q: "Does unlocking work on Mac, Windows, or mobile?", a: "Yes, the tool runs in your browser so it works on any device with internet access." },
+    { q: "What if I enter the wrong password?", a: "You'll see an error message and can try again with the correct password." },
   ],
   related: ["protect-pdf", "watermark-pdf", "compress-pdf", "merge-pdf", "split-pdf"],
   cta: "Upload your protected PDF and unlock it in seconds.",

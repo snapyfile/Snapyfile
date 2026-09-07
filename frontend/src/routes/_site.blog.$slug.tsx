@@ -158,6 +158,38 @@ function BlogPostPage() {
                 ))}
               </ul>
             )}
+            {section.table && (
+              <div className="overflow-x-auto rounded-xl border border-cool-gray">
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-light-gray">
+                    <tr>
+                      {section.table.headers.map((h, k) => (
+                        <th
+                          key={k}
+                          className="px-4 py-2.5 font-label-md text-label-md font-semibold text-navy border-b border-cool-gray whitespace-nowrap"
+                        >
+                          <ParagraphText text={h} />
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {section.table.rows.map((row, ri) => (
+                      <tr key={ri} className="border-b border-cool-gray last:border-0">
+                        {row.map((cell, ci) => (
+                          <td
+                            key={ci}
+                            className="px-4 py-2.5 font-body-md text-body-md text-slate-gray align-top"
+                          >
+                            <ParagraphText text={cell} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
         ))}
       </div>

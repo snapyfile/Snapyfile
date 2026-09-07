@@ -917,6 +917,29 @@ function BlogTab({
     });
   }
 
+  /** Inserts a multi-line block (e.g. a table template) at the cursor,
+   * padded with blank lines so it always parses as its own block rather
+   * than merging into whatever paragraph the cursor happened to be in. */
+  function insertBlock(snippet: string) {
+    const el = contentRef.current;
+    if (!el) return;
+    const pos = el.selectionStart;
+    const needsLeadingBreak = pos > 0 && content[pos - 1] !== "\n";
+    const before = content.slice(0, pos) + (needsLeadingBreak ? "\n\n" : "");
+    const after = content.slice(pos);
+    const needsTrailingBreak = after.length > 0 && !after.startsWith("\n");
+    const next = before + snippet + (needsTrailingBreak ? "\n\n" : "") + after;
+    setContent(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = before.length + snippet.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  const TABLE_TEMPLATE =
+    "| Column 1 | Column 2 |\n| --- | --- |\n| Row 1 value | Row 1 value |\n| Row 2 value | Row 2 value |";
+
   async function onPickImage(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ""; // allow picking the same file again later
@@ -1190,6 +1213,17 @@ function BlogTab({
             >
               ¶
             </button>
+            <span className="w-px h-6 bg-outline-variant mx-1" aria-hidden="true" />
+            <button
+              type="button"
+              title="Insert table"
+              onClick={() => insertBlock(TABLE_TEMPLATE)}
+              className={`${toolbarBtn} flex items-center justify-center`}
+            >
+              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                table_chart
+              </span>
+            </button>
           </div>
           <textarea
             id="blog-content"
@@ -1204,6 +1238,10 @@ function BlogTab({
           <p className="mt-1.5 font-label-sm text-label-sm text-on-surface-variant">
             Leave a blank line between paragraphs. Formatting shows as plain markup here (
             <span className="font-mono">**bold**</span>) and renders styled on the published page.
+            For a table, click the table icon to insert a template, then edit the cell text between
+            the <span className="font-mono">|</span> pipes -- add more{" "}
+            <span className="font-mono">| cell | cell |</span> rows as needed, keeping the same
+            number of columns as the header row.
           </p>
         </div>
 

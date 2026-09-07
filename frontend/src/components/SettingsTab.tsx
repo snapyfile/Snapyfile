@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getErrorMessage } from "../lib/format-error";
 
 type SiteSettingsRow = {
   id: string;
@@ -65,17 +64,18 @@ export function SettingsTab() {
       setLoading(true);
       setLoadError("");
       try {
-        const { data, error } = await supabase
-          .from("site_settings")
-          .select("*")
-          .limit(1)
-          .maybeSingle();
+        const { data, error } = await supabase.from("site_settings").select("*").limit(1).maybeSingle();
         if (error) throw error;
         if (!cancelled) setSettings(data as SiteSettingsRow);
       } catch (err) {
         console.error("Failed to load site settings:", err);
         if (!cancelled) {
-          const detail = getErrorMessage(err);
+          const detail =
+            err instanceof Error
+              ? err.message
+              : typeof err === "object" && err !== null && "message" in err
+                ? String((err as { message: unknown }).message)
+                : String(err);
           setLoadError(
             `Couldn't load settings (${detail}). If this says the "site_settings" table doesn't exist, the migration hasn't been run yet in Supabase.`,
           );

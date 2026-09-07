@@ -3,8 +3,7 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const htmlToPdf: ToolSeo = {
   slug: "html-to-pdf",
   seoTitle: "HTML to PDF Converter Online | SnapyFile",
-  metaDescription:
-    "Convert HTML pages or web URLs into clean, printable PDF files online. Fast, free, and no software installation needed.",
+  metaDescription: "Convert HTML pages or web URLs into clean, printable PDF files online. Fast, free, and no software installation needed.",
   intro: [
     "SnapyFile's HTML to PDF converter turns web pages, HTML files, or pasted markup into well-formatted PDF documents. It preserves layout, styling, and images so the result looks like the original page, ready for printing, sharing, or archiving.",
     "Developers use it to generate PDF previews of web content, businesses use it to save invoices or reports rendered as HTML, and writers use it to turn blog posts or documentation into shareable files. Simply provide a URL or upload an HTML file and download the finished PDF.",
@@ -42,39 +41,15 @@ export const htmlToPdf: ToolSeo = {
     { input: "URL", output: "PDF" },
   ],
   faqs: [
-    {
-      q: "Can I convert any website into a PDF?",
-      a: "Most public web pages can be converted, though pages requiring login or heavy JavaScript may render differently.",
-    },
-    {
-      q: "Does the PDF keep the original styling?",
-      a: "Yes, CSS styles, fonts, and images are preserved as closely as possible.",
-    },
-    {
-      q: "Can I convert a local HTML file instead of a URL?",
-      a: "Yes, you can upload an HTML file directly instead of entering a web address.",
-    },
-    {
-      q: "Will long pages split into multiple PDF pages?",
-      a: "Yes, content automatically flows across multiple pages based on your chosen page size.",
-    },
-    {
-      q: "Can I set a custom paper size?",
-      a: "Yes, you can choose from standard page sizes and orientations before converting.",
-    },
+    { q: "Can I convert any website into a PDF?", a: "Most public web pages can be converted, though pages requiring login or heavy JavaScript may render differently." },
+    { q: "Does the PDF keep the original styling?", a: "Yes, CSS styles, fonts, and images are preserved as closely as possible." },
+    { q: "Can I convert a local HTML file instead of a URL?", a: "Yes, you can upload an HTML file directly instead of entering a web address." },
+    { q: "Will long pages split into multiple PDF pages?", a: "Yes, content automatically flows across multiple pages based on your chosen page size." },
+    { q: "Can I set a custom paper size?", a: "Yes, you can choose from standard page sizes and orientations before converting." },
     { q: "Is this tool free to use?", a: "Yes, converting HTML to PDF is free on SnapyFile." },
-    {
-      q: "Does it work on mobile browsers?",
-      a: "Yes, the tool works in any modern browser on desktop or mobile.",
-    },
-    {
-      q: "What happens to my HTML content after conversion?",
-      a: "Files are processed over a secure connection and are not retained after conversion.",
-    },
-    {
-      q: "Can I convert multiple pages at once?",
-      a: "Currently each conversion handles one URL or file at a time for accuracy.",
-    },
+    { q: "Does it work on mobile browsers?", a: "Yes, the tool works in any modern browser on desktop or mobile." },
+    { q: "What happens to my HTML content after conversion?", a: "Files are processed over a secure connection and are not retained after conversion." },
+    { q: "Can I convert multiple pages at once?", a: "Currently each conversion handles one URL or file at a time for accuracy." },
   ],
   related: ["word-to-pdf", "pdf-to-image", "merge-pdf", "compress-pdf", "qr-code-generator"],
   cta: "Turn any web page or HTML file into a polished PDF in seconds.",

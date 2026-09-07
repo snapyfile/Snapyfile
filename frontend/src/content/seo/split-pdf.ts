@@ -3,8 +3,7 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const splitPdf: ToolSeo = {
   slug: "split-pdf",
   seoTitle: "Split PDF Files Online | SnapyFile",
-  metaDescription:
-    "Split a PDF into separate files by page range or individual pages. Quick, free, and no installation needed.",
+  metaDescription: "Split a PDF into separate files by page range or individual pages. Quick, free, and no installation needed.",
   intro: [
     "SnapyFile's Split PDF tool breaks a large PDF into smaller files, whether you need individual pages separated or a document divided into specific ranges. It's a straightforward way to isolate the parts of a document you actually need.",
     "Teachers extracting single worksheets from a packet, businesses separating chapters of a report, and lawyers pulling out specific sections of a contract all rely on this tool. Instead of sending an entire document, you can share only the relevant pages.",
@@ -38,44 +37,19 @@ export const splitPdf: ToolSeo = {
     "Breaking a scanned book into smaller sections",
     "Sharing only relevant pages of a manual",
   ],
-  formats: [{ input: "PDF", output: "PDF" }],
+  formats: [
+    { input: "PDF", output: "PDF" },
+  ],
   faqs: [
-    {
-      q: "Can I split by specific page numbers?",
-      a: "Yes, you can define exact pages or ranges to extract from the document.",
-    },
-    {
-      q: "Will splitting affect the original file?",
-      a: "No, the original PDF stays unchanged; new files are created from the split.",
-    },
-    {
-      q: "Can I split a PDF into single pages?",
-      a: "Yes, you can extract every page as its own individual PDF file.",
-    },
-    {
-      q: "Is there a limit on document length?",
-      a: "Most standard-length PDFs split without issue; very long documents may take slightly longer.",
-    },
-    {
-      q: "Can I download all split files at once?",
-      a: "Yes, split results can be downloaded together for convenience.",
-    },
-    {
-      q: "Does splitting preserve formatting?",
-      a: "Yes, each resulting file keeps the original page formatting and content.",
-    },
-    {
-      q: "Can I split password-protected PDFs?",
-      a: "You'll need to unlock the file first before it can be split.",
-    },
-    {
-      q: "What's the difference between split and extract pages?",
-      a: "Split divides a document into multiple files, while extract pulls out specific pages into one new file.",
-    },
-    {
-      q: "Is my file kept after splitting?",
-      a: "Files are processed securely and are not retained once the split is complete.",
-    },
+    { q: "Can I split by specific page numbers?", a: "Yes, you can define exact pages or ranges to extract from the document." },
+    { q: "Will splitting affect the original file?", a: "No, the original PDF stays unchanged; new files are created from the split." },
+    { q: "Can I split a PDF into single pages?", a: "Yes, you can extract every page as its own individual PDF file." },
+    { q: "Is there a limit on document length?", a: "Most standard-length PDFs split without issue; very long documents may take slightly longer." },
+    { q: "Can I download all split files at once?", a: "Yes, split results can be downloaded together for convenience." },
+    { q: "Does splitting preserve formatting?", a: "Yes, each resulting file keeps the original page formatting and content." },
+    { q: "Can I split password-protected PDFs?", a: "You'll need to unlock the file first before it can be split." },
+    { q: "What's the difference between split and extract pages?", a: "Split divides a document into multiple files, while extract pulls out specific pages into one new file." },
+    { q: "Is my file kept after splitting?", a: "Files are processed securely and are not retained once the split is complete." },
   ],
   related: ["merge-pdf", "extract-pages", "remove-pages", "organize-pdf", "compress-pdf"],
   cta: "Split your PDF into exactly the pages you need in seconds.",

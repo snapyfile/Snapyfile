@@ -3,10 +3,9 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const chatWithPdf: ToolSeo = {
   slug: "chat-with-pdf",
   seoTitle: "Chat with PDF (Coming Soon) | SnapyFile",
-  metaDescription:
-    "Ask questions about your PDF and get instant answers. Chat with PDF is coming soon to SnapyFile to help you explore documents faster.",
+  metaDescription: "Ask questions about your PDF and get instant answers. Chat with PDF is coming soon to SnapyFile to help you explore documents faster.",
   intro: [
-    'Chat with PDF is a feature we\'re building at SnapyFile to let you ask questions about a document instead of reading it page by page. Upload a report, contract, or research paper, and once the feature launches you\'ll be able to ask things like "What\'s the termination clause?" or "Summarize section three" and get a direct answer.',
+    "Chat with PDF is a feature we're building at SnapyFile to let you ask questions about a document instead of reading it page by page. Upload a report, contract, or research paper, and once the feature launches you'll be able to ask things like \"What's the termination clause?\" or \"Summarize section three\" and get a direct answer.",
     "It's designed for students digesting long readings, researchers scanning papers for key findings, lawyers reviewing contracts, and professionals who need answers from lengthy reports without reading every page. We're putting this together now and will announce it here as soon as it's ready to use.",
   ],
   steps: [
@@ -36,44 +35,19 @@ export const chatWithPdf: ToolSeo = {
     "Studying a textbook chapter by asking targeted questions",
     "Extracting key figures from a financial report",
   ],
-  formats: [{ input: "PDF", output: "Q&A answers (text)" }],
+  formats: [
+    { input: "PDF", output: "Q&A answers (text)" },
+  ],
   faqs: [
-    {
-      q: "Is Chat with PDF available now?",
-      a: "Not yet, it's currently in development and will be announced on this page once it launches.",
-    },
-    {
-      q: "What kinds of PDFs will it support?",
-      a: "The plan is to support text-based PDFs like reports, contracts, papers, and manuals.",
-    },
-    {
-      q: "Will it work on scanned documents?",
-      a: "Scanned PDFs may need to be text-searchable first; details will be shared closer to launch.",
-    },
-    {
-      q: "How will answers be generated?",
-      a: "Answers will be generated from the content of your uploaded document rather than external sources.",
-    },
-    {
-      q: "Will there be a limit on document length?",
-      a: "We expect some limits for very large files at launch, with details to follow.",
-    },
-    {
-      q: "Can I ask follow-up questions?",
-      a: "Yes, the planned experience supports follow-up questions within the same document session.",
-    },
-    {
-      q: "Will my document be stored for chatting?",
-      a: "Documents will be processed to enable the chat feature and not retained beyond what's needed for your session.",
-    },
-    {
-      q: "Who is this feature for?",
-      a: "It's aimed at students, researchers, lawyers, and professionals who work with long documents regularly.",
-    },
-    {
-      q: "Where can I get notified when it launches?",
-      a: "Check back on this page, we'll update it as soon as the feature goes live.",
-    },
+    { q: "Is Chat with PDF available now?", a: "Not yet, it's currently in development and will be announced on this page once it launches." },
+    { q: "What kinds of PDFs will it support?", a: "The plan is to support text-based PDFs like reports, contracts, papers, and manuals." },
+    { q: "Will it work on scanned documents?", a: "Scanned PDFs may need to be text-searchable first; details will be shared closer to launch." },
+    { q: "How will answers be generated?", a: "Answers will be generated from the content of your uploaded document rather than external sources." },
+    { q: "Will there be a limit on document length?", a: "We expect some limits for very large files at launch, with details to follow." },
+    { q: "Can I ask follow-up questions?", a: "Yes, the planned experience supports follow-up questions within the same document session." },
+    { q: "Will my document be stored for chatting?", a: "Documents will be processed to enable the chat feature and not retained beyond what's needed for your session." },
+    { q: "Who is this feature for?", a: "It's aimed at students, researchers, lawyers, and professionals who work with long documents regularly." },
+    { q: "Where can I get notified when it launches?", a: "Check back on this page, we'll update it as soon as the feature goes live." },
   ],
   related: ["pdf-to-markdown", "pdf-to-word", "compress-pdf", "merge-pdf", "extract-pages"],
   cta: "Chat with PDF is coming soon, check back for updates.",

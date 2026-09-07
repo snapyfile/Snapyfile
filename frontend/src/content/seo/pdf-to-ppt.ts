@@ -3,8 +3,7 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const pdfToPpt: ToolSeo = {
   slug: "pdf-to-ppt",
   seoTitle: "PDF to PPT Converter Online Free | SnapyFile",
-  metaDescription:
-    "Convert PDF files into editable PowerPoint PPTX slides online for free. Reuse content and layouts without retyping.",
+  metaDescription: "Convert PDF files into editable PowerPoint PPTX slides online for free. Reuse content and layouts without retyping.",
   intro: [
     "Turning a finished PDF back into an editable presentation used to mean rebuilding slides from scratch. SnapyFile's PDF to PPT converter extracts the content and layout of your PDF into a PPTX file you can open and edit directly in PowerPoint or similar software.",
     "It's a time-saver for teachers reusing lecture material, businesses updating old proposals, and freelancers repurposing reports into slide decks. Upload your PDF, convert it, and start editing your new presentation right away.",
@@ -39,38 +38,19 @@ export const pdfToPpt: ToolSeo = {
     "Editing scanned or shared PDFs in slide format",
     "Rebuilding lost PowerPoint source files from a PDF",
   ],
-  formats: [{ input: "PDF", output: "PPTX" }],
+  formats: [
+    { input: "PDF", output: "PPTX" },
+  ],
   faqs: [
-    {
-      q: "Will the layout match the original PDF exactly?",
-      a: "SnapyFile aims to preserve text and image placement closely, though some manual adjustment may be needed for complex layouts.",
-    },
-    {
-      q: "What format is the output file?",
-      a: "You'll receive a standard PPTX file compatible with PowerPoint, Keynote, and Google Slides.",
-    },
-    {
-      q: "Can I edit the slides after conversion?",
-      a: "Yes, the output PPTX is fully editable once opened in your presentation software.",
-    },
-    {
-      q: "Does this work with scanned PDFs?",
-      a: "Text-based PDFs convert best; scanned image-only PDFs may convert as images rather than editable text.",
-    },
+    { q: "Will the layout match the original PDF exactly?", a: "SnapyFile aims to preserve text and image placement closely, though some manual adjustment may be needed for complex layouts." },
+    { q: "What format is the output file?", a: "You'll receive a standard PPTX file compatible with PowerPoint, Keynote, and Google Slides." },
+    { q: "Can I edit the slides after conversion?", a: "Yes, the output PPTX is fully editable once opened in your presentation software." },
+    { q: "Does this work with scanned PDFs?", a: "Text-based PDFs convert best; scanned image-only PDFs may convert as images rather than editable text." },
     { q: "Is there a page limit?", a: "Most standard-length PDFs convert without issue." },
-    {
-      q: "Do I need PowerPoint to convert the file?",
-      a: "No, conversion happens online, you only need PowerPoint or similar software to open and edit the result.",
-    },
+    { q: "Do I need PowerPoint to convert the file?", a: "No, conversion happens online, you only need PowerPoint or similar software to open and edit the result." },
     { q: "Is this tool free?", a: "Yes, converting PDF to PPT on SnapyFile is free to use." },
-    {
-      q: "Are uploaded PDFs stored after conversion?",
-      a: "No, files are processed securely and not retained after your session.",
-    },
-    {
-      q: "Can I convert password-protected PDFs?",
-      a: "You'll need to unlock the PDF first before it can be converted.",
-    },
+    { q: "Are uploaded PDFs stored after conversion?", a: "No, files are processed securely and not retained after your session." },
+    { q: "Can I convert password-protected PDFs?", a: "You'll need to unlock the PDF first before it can be converted." },
   ],
   related: ["ppt-to-pdf", "pdf-to-word", "pdf-to-excel", "unlock-pdf"],
   cta: "Convert your PDF to an editable PowerPoint presentation now.",
