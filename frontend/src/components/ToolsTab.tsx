@@ -1,4 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { ALL_TOOLS } from "../lib/tools";
 import { getErrorMessage } from "../lib/format-error";
@@ -149,23 +158,6 @@ function SortHeader({
   );
 }
 
-function Bar({ label, value, max }: { label: string; value: number; max: number }) {
-  const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-24 shrink-0 font-label-sm text-label-sm text-on-surface-variant truncate">
-        {label}
-      </span>
-      <div className="flex-1 h-5 bg-surface-container-low rounded-md overflow-hidden">
-        <div className="h-full bg-primary rounded-md transition-all" style={{ width: `${pct}%` }} />
-      </div>
-      <span className="w-10 shrink-0 text-right font-label-sm text-label-sm text-on-surface">
-        {value}
-      </span>
-    </div>
-  );
-}
-
 export function ToolsTab() {
   const [events, setEvents] = useState<UsageEventRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -221,7 +213,8 @@ export function ToolsTab() {
   }
 
   const drillEvents = useMemo(
-    () => (selectedTool ? events.filter((e) => (e.tool_slug ?? "unknown") === selectedTool) : []),
+    () =>
+      selectedTool ? events.filter((e) => (e.tool_slug ?? "unknown") === selectedTool) : events,
     [events, selectedTool],
   );
   const drillBuckets = useMemo(() => {
@@ -230,11 +223,15 @@ export function ToolsTab() {
       const key = periodKey(new Date(e.created_at), drillPeriod);
       map.set(key, (map.get(key) ?? 0) + 1);
     }
-    const sorted = [...map.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
-    const limit = drillPeriod === "day" ? 30 : drillPeriod === "month" ? 12 : 10;
-    return sorted.slice(-limit);
+    // "From the start" - the whole available history, not just a recent
+    // slice. HISTORY_DAYS already bounds how far back `events` itself
+    // goes (see the fetch above), so no further trimming here.
+    return [...map.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
   }, [drillEvents, drillPeriod]);
-  const drillMax = useMemo(() => Math.max(1, ...drillBuckets.map(([, v]) => v)), [drillBuckets]);
+  const chartData = useMemo(
+    () => drillBuckets.map(([key, value]) => ({ label: fmtPeriodLabel(key, drillPeriod), value })),
+    [drillBuckets, drillPeriod],
+  );
 
   function exportCsv() {
     // Summary: one row per tool. Detail: every single raw event, so
@@ -432,57 +429,99 @@ export function ToolsTab() {
             </table>
           </div>
 
-          {selectedTool && (
-            <div className={`${card} p-4`}>
-              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-                <h2 className="font-headline-md text-headline-md text-on-surface">
-                  {TOOL_TITLES[selectedTool] ?? selectedTool} — activity
-                </h2>
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1 rounded-lg border border-outline-variant p-1">
-                    {(["day", "month", "year"] as Period[]).map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => setDrillPeriod(p)}
-                        className={`px-3 h-8 rounded-md font-label-sm text-label-sm font-semibold capitalize transition-colors duration-150 ${
-                          drillPeriod === p
-                            ? "bg-primary text-on-primary"
-                            : "text-on-surface hover:bg-surface-container-high"
-                        }`}
-                      >
-                        {p}ly
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTool(null)}
-                    aria-label="Close activity detail"
-                    className="p-1.5 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">close</span>
-                  </button>
-                </div>
-              </div>
-              {drillBuckets.length === 0 ? (
-                <p className="font-body-md text-body-md text-on-surface-variant">
-                  No activity for this tool in the selected range.
-                </p>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {drillBuckets.map(([key, value]) => (
-                    <Bar
-                      key={key}
-                      label={fmtPeriodLabel(key, drillPeriod)}
-                      value={value}
-                      max={drillMax}
-                    />
+          <div className={`${card} p-4`}>
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <h2 className="font-headline-md text-headline-md text-on-surface">
+                {selectedTool ? (TOOL_TITLES[selectedTool] ?? selectedTool) : "All tools"} — usage
+                over time
+              </h2>
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedTool ?? "all"}
+                  onChange={(e) =>
+                    setSelectedTool(e.target.value === "all" ? null : e.target.value)
+                  }
+                  className="h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface"
+                >
+                  <option value="all">All tools</option>
+                  {ALL_TOOLS.map((t) => (
+                    <option key={t.slug} value={t.slug}>
+                      {t.title}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex gap-1 rounded-lg border border-outline-variant p-1">
+                  {(["day", "month", "year"] as Period[]).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setDrillPeriod(p)}
+                      className={`px-3 h-8 rounded-md font-label-sm text-label-sm font-semibold capitalize transition-colors duration-150 ${
+                        drillPeriod === p
+                          ? "bg-primary text-on-primary"
+                          : "text-on-surface hover:bg-surface-container-high"
+                      }`}
+                    >
+                      {p}ly
+                    </button>
                   ))}
                 </div>
-              )}
+              </div>
             </div>
-          )}
+            {chartData.length === 0 ? (
+              <p className="font-body-md text-body-md text-on-surface-variant">
+                No activity in the selected range yet.
+              </p>
+            ) : (
+              <div style={{ width: "100%", height: 280 }}>
+                <ResponsiveContainer>
+                  <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="toolUsageFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
+                        <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="var(--color-outline-variant)"
+                    />
+                    <XAxis
+                      dataKey="label"
+                      tick={{ fontSize: 12, fill: "var(--color-on-surface-variant)" }}
+                      tickLine={false}
+                      axisLine={{ stroke: "var(--color-outline-variant)" }}
+                      minTickGap={20}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fontSize: 12, fill: "var(--color-on-surface-variant)" }}
+                      tickLine={false}
+                      axisLine={false}
+                      width={36}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        borderRadius: 8,
+                        border: "1px solid var(--color-outline-variant)",
+                        fontSize: 13,
+                      }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="value"
+                      stroke="var(--color-primary)"
+                      strokeWidth={2}
+                      fill="url(#toolUsageFill)"
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

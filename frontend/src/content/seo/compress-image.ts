@@ -3,7 +3,8 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const compressImage: ToolSeo = {
   slug: "compress-image",
   seoTitle: "Compress Image Online Free | SnapyFile",
-  metaDescription: "Shrink JPG, PNG, and WEBP file sizes online without losing visible quality. Fast, free image compression for web, email, and storage.",
+  metaDescription:
+    "Shrink JPG, PNG, and WEBP file sizes online without losing visible quality. Fast, free image compression for web, email, and storage.",
   intro: [
     "Large photos slow down websites, clog email attachments, and eat storage space. SnapyFile's image compressor reduces the file size of JPG, PNG, and WEBP images while keeping them sharp enough for everyday use, whether that's a product photo, a screenshot, or a portfolio image.",
     "It's built for anyone who moves images around often, bloggers, online sellers, social media managers, developers optimizing page load speed, and students uploading assignments with size limits. Just upload your image, let SnapyFile do the work, and download a lighter version in seconds, no software installation required.",
@@ -44,15 +45,42 @@ export const compressImage: ToolSeo = {
     { input: "WEBP", output: "WEBP" },
   ],
   faqs: [
-    { q: "Will compressing reduce image quality?", a: "There's a slight quality tradeoff, but SnapyFile's default settings aim to keep images visually sharp while meaningfully cutting file size." },
-    { q: "What image formats are supported?", a: "JPG, PNG, and WEBP images are all supported for compression." },
-    { q: "Can I compress multiple images at once?", a: "Yes, you can upload and compress several images in a single batch." },
-    { q: "Is there a file size limit?", a: "Very large files may take longer to process, but most everyday photos and graphics are handled quickly." },
-    { q: "Does compression change the image dimensions?", a: "No, compression reduces file size while keeping the original width and height intact." },
-    { q: "Is this tool free to use?", a: "Yes, image compression on SnapyFile is free with no watermark added to your output." },
-    { q: "Do I need to install any software?", a: "No, everything runs in your browser, just upload, compress, and download." },
-    { q: "What happens to my uploaded images?", a: "Images are processed over a secure connection and are not kept after your session, so you can compress with confidence." },
-    { q: "Can I compress transparent PNGs?", a: "Yes, transparency is preserved when compressing PNG files." },
+    {
+      q: "Will compressing reduce image quality?",
+      a: "There's a slight quality tradeoff, but SnapyFile's default settings aim to keep images visually sharp while meaningfully cutting file size.",
+    },
+    {
+      q: "What image formats are supported?",
+      a: "JPG, PNG, and WEBP images are all supported for compression.",
+    },
+    {
+      q: "Can I compress multiple images at once?",
+      a: "Yes, you can upload and compress several images in a single batch.",
+    },
+    {
+      q: "Is there a file size limit?",
+      a: "Very large files may take longer to process, but most everyday photos and graphics are handled quickly.",
+    },
+    {
+      q: "Does compression change the image dimensions?",
+      a: "No, compression reduces file size while keeping the original width and height intact.",
+    },
+    {
+      q: "Is this tool free to use?",
+      a: "Yes, image compression on SnapyFile is free with no watermark added to your output.",
+    },
+    {
+      q: "Do I need to install any software?",
+      a: "No, everything runs in your browser, just upload, compress, and download.",
+    },
+    {
+      q: "What happens to my uploaded images?",
+      a: "Images are processed over a secure connection and are not kept after your session, so you can compress with confidence.",
+    },
+    {
+      q: "Can I compress transparent PNGs?",
+      a: "Yes, transparency is preserved when compressing PNG files.",
+    },
   ],
   related: ["upscale-image", "image-to-pdf", "pdf-to-image", "compress-pdf"],
   cta: "Compress your images now and keep your files light without sacrificing quality.",

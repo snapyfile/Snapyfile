@@ -60,7 +60,12 @@ export function parseContentToBody(content: string): BodyBlock[] {
   }
   function flushBlock() {
     flushParagraph();
-    if (current.heading || current.paragraphs.length > 0 || current.bullets?.length || current.table) {
+    if (
+      current.heading ||
+      current.paragraphs.length > 0 ||
+      current.bullets?.length ||
+      current.table
+    ) {
       blocks.push(current);
     }
   }

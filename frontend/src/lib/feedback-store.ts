@@ -38,9 +38,7 @@ export type BugReport = {
 
 export type ValidationErrors = Record<string, string>;
 
-export type SubmitResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; errors: ValidationErrors };
+export type SubmitResult<T> = { ok: true; data: T } | { ok: false; errors: ValidationErrors };
 
 export const REVIEWS_UPDATED_EVENT = "snapyfile:reviews-updated";
 
@@ -65,7 +63,8 @@ function requiredText(
 ) {
   const v = value.trim();
   if (!v) errors[field] = `${label} is required.`;
-  else if (min > 0 && v.length < min) errors[field] = `${label} must be at least ${min} characters.`;
+  else if (min > 0 && v.length < min)
+    errors[field] = `${label} must be at least ${min} characters.`;
   else if (v.length > max) errors[field] = `${label} is too long.`;
 }
 
@@ -218,7 +217,12 @@ export async function submitFeedback(input: {
 /* -------------------------------- bug reports ---------------------------- */
 
 async function uploadScreenshot(file: File): Promise<string | null> {
-  const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+  const ext =
+    file.name
+      .split(".")
+      .pop()
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/g, "") || "png";
   const path = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
   try {
     const { error } = await supabase.storage.from("bug-screenshots").upload(path, file, {
@@ -226,12 +230,14 @@ async function uploadScreenshot(file: File): Promise<string | null> {
       upsert: false,
     });
     if (error) {
-      if (isBrowser()) console.error("Bug screenshot upload failed (report still saves without it):", error);
+      if (isBrowser())
+        console.error("Bug screenshot upload failed (report still saves without it):", error);
       return null;
     }
     return path;
   } catch (err) {
-    if (isBrowser()) console.error("Bug screenshot upload failed (report still saves without it):", err);
+    if (isBrowser())
+      console.error("Bug screenshot upload failed (report still saves without it):", err);
     return null;
   }
 }

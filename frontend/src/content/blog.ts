@@ -1,3 +1,5 @@
+import type { BodyBlock } from "../lib/blog-markup";
+
 export type BlogPost = {
   slug: string;
   title: string;
@@ -19,7 +21,7 @@ export type BlogPost = {
    * __underline__ are also supported. `headingSize` picks between a large
    * (h2, "lg") and small (h3, "sm") heading; defaults to "lg". Rendered
    * by the article page. */
-  body: { heading?: string; headingSize?: "lg" | "sm"; paragraphs: string[]; bullets?: string[] }[];
+  body: BodyBlock[];
 };
 
 export const BLOG_POSTS: BlogPost[] = [
@@ -371,8 +373,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "compress-pdf-on-android",
     title: "How to Compress a PDF on Android",
-    description:
-      "Shrinking a PDF from your phone, no desktop and no app install required.",
+    description: "Shrinking a PDF from your phone, no desktop and no app install required.",
     date: "2026-08-12",
     readingTime: "3 min read",
     category: "Guides",
@@ -545,8 +546,7 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "how-to-remove-pages-from-pdf",
     title: "How to Remove Pages From a PDF",
-    description:
-      "Delete the pages you don't need and keep everything else as one clean document.",
+    description: "Delete the pages you don't need and keep everything else as one clean document.",
     date: "2026-08-12",
     readingTime: "3 min read",
     category: "Guides",

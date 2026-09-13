@@ -17,7 +17,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Absolute URLs are required by the sitemap spec; derive the origin from the request.
         const url = new URL(request.url);
         const proto = request.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
-        const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
+        const host =
+          request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
         const BASE_URL = `${proto}://${host}`;
 
         const entries: SitemapEntry[] = [

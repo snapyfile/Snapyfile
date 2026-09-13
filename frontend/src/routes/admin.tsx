@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type ClipboardEvent,
   type FormEvent,
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -940,6 +941,47 @@ function BlogTab({
   const TABLE_TEMPLATE =
     "| Column 1 | Column 2 |\n| --- | --- |\n| Row 1 value | Row 1 value |\n| Row 2 value | Row 2 value |";
 
+  /** Copying cells out of Excel/Google Sheets/Numbers puts tab-separated
+   * values on the clipboard - each row is one line, cells within a row
+   * are separated by a real tab character, not "|". Pasted as-is into a
+   * plain textarea, a 3-column row lands as "1\tsecond\tthird" which
+   * *looks* like it collapsed to separate lines once tabs render as
+   * whitespace - exactly the "1 | 2 | 3 becomes stacked" symptom. This
+   * detects that shape on paste and converts it straight into this
+   * editor's real table markup instead of dumping the raw tab text in. */
+  function looksLikeSpreadsheetPaste(text: string): boolean {
+    if (!text.includes("\t")) return false;
+    const lines = text.split("\n").filter((l) => l.length > 0);
+    return lines.length >= 1 && lines.every((l) => l.includes("\t"));
+  }
+
+  function spreadsheetPasteToTableMarkup(text: string): string {
+    const rows = text
+      .split("\n")
+      .filter((l) => l.length > 0)
+      .map((l) => l.split("\t").map((c) => c.trim()));
+    const colCount = Math.max(...rows.map((r) => r.length));
+    const pad = (r: string[]) => {
+      const copy = [...r];
+      while (copy.length < colCount) copy.push("");
+      return copy;
+    };
+    const [header, ...body] = rows.map(pad);
+    const lines = [
+      `| ${header.join(" | ")} |`,
+      `| ${header.map(() => "---").join(" | ")} |`,
+      ...body.map((r) => `| ${r.join(" | ")} |`),
+    ];
+    return lines.join("\n");
+  }
+
+  function onContentPaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const text = e.clipboardData.getData("text/plain");
+    if (!looksLikeSpreadsheetPaste(text)) return; // let the default paste happen
+    e.preventDefault();
+    insertBlock(spreadsheetPasteToTableMarkup(text));
+  }
+
   async function onPickImage(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ""; // allow picking the same file again later
@@ -1232,6 +1274,7 @@ function BlogTab({
             rows={10}
             value={content}
             onChange={(e) => setContent(e.target.value)}
+            onPaste={onContentPaste}
             placeholder="Write the article body here. Select text and use the buttons above to format it, or place your cursor on a line and click H1/H2 for a heading."
             required
           />

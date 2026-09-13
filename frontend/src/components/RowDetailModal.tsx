@@ -99,12 +99,18 @@ export function RowDetailModal({
             </span>
           </button>
         </div>
-        <div style={{ padding: "1rem 1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
+        <div
+          style={{ padding: "1rem 1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}
+        >
           {fields.map((f) => (
             <div key={f.label}>
               <p
                 className="font-label-sm text-label-sm text-on-surface-variant"
-                style={{ textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.25rem" }}
+                style={{
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  marginBottom: "0.25rem",
+                }}
               >
                 {f.label}
               </p>

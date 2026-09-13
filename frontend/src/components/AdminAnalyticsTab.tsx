@@ -83,13 +83,16 @@ function fmtPeriodLabel(key: string, period: Period) {
 }
 
 const th = "text-left px-3 py-2 font-label-md text-label-md text-on-surface font-semibold";
-const td = "px-3 py-2 align-top font-body-md text-body-md text-on-surface border-t border-outline-variant";
+const td =
+  "px-3 py-2 align-top font-body-md text-body-md text-on-surface border-t border-outline-variant";
 
 function Bar({ label, value, max }: { label: string; value: number; max: number }) {
   const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
   return (
     <div className="flex items-center gap-3">
-      <span className="w-20 shrink-0 font-label-sm text-label-sm text-on-surface-variant">{label}</span>
+      <span className="w-20 shrink-0 font-label-sm text-label-sm text-on-surface-variant">
+        {label}
+      </span>
       <div className="flex-1 h-6 bg-surface-container-low rounded-md overflow-hidden">
         <div className="h-full bg-primary rounded-md transition-all" style={{ width: `${pct}%` }} />
       </div>
@@ -100,15 +103,7 @@ function Bar({ label, value, max }: { label: string; value: number; max: number 
   );
 }
 
-function StatCard({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: number;
-  icon: string;
-}) {
+function StatCard({ label, value, icon }: { label: string; value: number; icon: string }) {
   return (
     <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-outline-variant flex flex-col gap-2">
       <div className="flex items-center justify-between">
@@ -240,7 +235,9 @@ export function AdminAnalyticsTab() {
                 type="button"
                 onClick={() => setPeriod(p)}
                 className={`px-3 h-8 rounded-md font-label-sm text-label-sm font-semibold capitalize transition-colors ${
-                  period === p ? "bg-primary text-on-primary" : "text-on-surface hover:bg-surface-container-high"
+                  period === p
+                    ? "bg-primary text-on-primary"
+                    : "text-on-surface hover:bg-surface-container-high"
                 }`}
               >
                 {p}ly
@@ -275,7 +272,9 @@ export function AdminAnalyticsTab() {
                 style={{ height: `${Math.max(4, Math.round((count / hourlyMax) * 100))}%` }}
               />
               {h % 3 === 0 && (
-                <span className="font-label-sm text-[10px] text-on-surface-variant">{fmtHour(h)}</span>
+                <span className="font-label-sm text-[10px] text-on-surface-variant">
+                  {fmtHour(h)}
+                </span>
               )}
             </div>
           ))}

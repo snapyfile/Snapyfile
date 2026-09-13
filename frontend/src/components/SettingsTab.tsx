@@ -64,7 +64,11 @@ export function SettingsTab() {
       setLoading(true);
       setLoadError("");
       try {
-        const { data, error } = await supabase.from("site_settings").select("*").limit(1).maybeSingle();
+        const { data, error } = await supabase
+          .from("site_settings")
+          .select("*")
+          .limit(1)
+          .maybeSingle();
         if (error) throw error;
         if (!cancelled) setSettings(data as SiteSettingsRow);
       } catch (err) {

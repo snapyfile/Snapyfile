@@ -3,7 +3,8 @@ import type { ToolSeo } from "../../lib/tool-seo-types";
 export const upscaleImage: ToolSeo = {
   slug: "upscale-image",
   seoTitle: "Upscale Image Online Free | SnapyFile",
-  metaDescription: "Enlarge JPG, PNG, and WEBP images while sharpening detail. Free online image upscaler for print, web, and design projects.",
+  metaDescription:
+    "Enlarge JPG, PNG, and WEBP images while sharpening detail. Free online image upscaler for print, web, and design projects.",
   intro: [
     "Low-resolution images look blurry when enlarged, which is a problem for printing, presentations, or high-res web display. SnapyFile's image upscaler increases the resolution of your JPG, PNG, or WEBP photos while enhancing clarity, so smaller or older images can be used at larger sizes.",
     "It's useful for designers preparing artwork for print, sellers who need larger product photos, and anyone restoring old or low-quality pictures. Upload an image, choose your scale, and download a crisper, larger version in moments, no design software required.",
@@ -44,15 +45,36 @@ export const upscaleImage: ToolSeo = {
     { input: "WEBP", output: "WEBP" },
   ],
   faqs: [
-    { q: "How much can I upscale an image?", a: "You can typically scale images up to 4x their original size, depending on the source resolution." },
-    { q: "Will upscaling make a blurry image perfectly sharp?", a: "Upscaling improves clarity and detail but can't fully recover information that isn't present in the original image." },
+    {
+      q: "How much can I upscale an image?",
+      a: "You can typically scale images up to 4x their original size, depending on the source resolution.",
+    },
+    {
+      q: "Will upscaling make a blurry image perfectly sharp?",
+      a: "Upscaling improves clarity and detail but can't fully recover information that isn't present in the original image.",
+    },
     { q: "What formats can I upscale?", a: "JPG, PNG, and WEBP images are all supported." },
-    { q: "Can I upscale scanned documents or photos?", a: "Yes, upscaling works well on scanned images to improve resolution for printing or archiving." },
-    { q: "Does upscaling preserve transparency in PNGs?", a: "Yes, transparent areas remain transparent after upscaling." },
+    {
+      q: "Can I upscale scanned documents or photos?",
+      a: "Yes, upscaling works well on scanned images to improve resolution for printing or archiving.",
+    },
+    {
+      q: "Does upscaling preserve transparency in PNGs?",
+      a: "Yes, transparent areas remain transparent after upscaling.",
+    },
     { q: "Is this tool free?", a: "Yes, image upscaling on SnapyFile is free to use." },
-    { q: "Do I need to download software?", a: "No, upscaling happens entirely online in your browser." },
-    { q: "Are my uploaded images stored?", a: "Files are processed securely over HTTPS and are not retained after processing." },
-    { q: "Can I upscale multiple images in one session?", a: "Yes, you can process several images one after another without limits." },
+    {
+      q: "Do I need to download software?",
+      a: "No, upscaling happens entirely online in your browser.",
+    },
+    {
+      q: "Are my uploaded images stored?",
+      a: "Files are processed securely over HTTPS and are not retained after processing.",
+    },
+    {
+      q: "Can I upscale multiple images in one session?",
+      a: "Yes, you can process several images one after another without limits.",
+    },
   ],
   related: ["compress-image", "pdf-to-image", "image-to-pdf", "crop-pdf"],
   cta: "Upscale your images now for sharper results on print and screen.",

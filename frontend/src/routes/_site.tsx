@@ -57,5 +57,3 @@ function SiteLayout() {
     </div>
   );
 }
-
-

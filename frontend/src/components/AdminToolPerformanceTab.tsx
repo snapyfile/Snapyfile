@@ -34,7 +34,13 @@ type ToolStats = {
 function computeToolStats(events: UsageEventRow[]): ToolStats[] {
   const byTool = new Map<
     string,
-    { opens: number; uploads: number; conversions: number; downloads: number; trendByDay: Map<string, number> }
+    {
+      opens: number;
+      uploads: number;
+      conversions: number;
+      downloads: number;
+      trendByDay: Map<string, number>;
+    }
   >();
 
   for (const e of events) {
@@ -87,7 +93,11 @@ function Sparkline({ values }: { values: number[] }) {
   const points = values.map((v, i) => `${i * step},${height - (v / max) * height}`).join(" ");
 
   if (values.every((v) => v === 0)) {
-    return <span className="font-admin-body text-admin-label-sm text-admin-on-surface-variant">No activity</span>;
+    return (
+      <span className="font-admin-body text-admin-label-sm text-admin-on-surface-variant">
+        No activity
+      </span>
+    );
   }
 
   return (
@@ -173,7 +183,9 @@ export function AdminToolPerformanceTab() {
           <p className="font-admin-body text-admin-label-md text-admin-on-surface-variant uppercase tracking-wide mb-1">
             Total Conversions
           </p>
-          <p className="font-admin-body text-admin-headline-lg text-admin-on-surface">{totalConversions}</p>
+          <p className="font-admin-body text-admin-headline-lg text-admin-on-surface">
+            {totalConversions}
+          </p>
         </div>
         <div className="border border-admin-card-border rounded-admin-lg bg-admin-surface-container-lowest p-4">
           <p className="font-admin-body text-admin-label-md text-admin-on-surface-variant uppercase tracking-wide mb-1">
@@ -187,7 +199,9 @@ export function AdminToolPerformanceTab() {
           <p className="font-admin-body text-admin-label-md text-admin-on-surface-variant uppercase tracking-wide mb-1">
             Peak Traffic
           </p>
-          <p className="font-admin-body text-admin-headline-lg text-admin-on-surface">{peakHourLabel}</p>
+          <p className="font-admin-body text-admin-headline-lg text-admin-on-surface">
+            {peakHourLabel}
+          </p>
         </div>
       </div>
 
@@ -231,7 +245,9 @@ export function AdminToolPerformanceTab() {
             ) : (
               stats.map((t) => (
                 <tr key={t.slug} className="border-t border-admin-outline hover:bg-admin-row-hover">
-                  <td className="px-3 py-2 font-admin-body text-admin-body-md text-admin-on-surface">{t.title}</td>
+                  <td className="px-3 py-2 font-admin-body text-admin-body-md text-admin-on-surface">
+                    {t.title}
+                  </td>
                   <td className="px-3 py-2 font-admin-mono text-admin-body-sm text-admin-on-surface text-right">
                     {t.opens}
                   </td>
